@@ -4,7 +4,7 @@ All agents must follow [DESIGN.md](DESIGN.md) for all UI work.
 
 ## GitHub delivery
 
-Automatically push completed changes to `Pmoul1691/UpSprint-1026-Reposit`
+Automatically push completed changes to `Pmoul1691/uppsprint-1226`
 after all required checks pass. Do not push unfinished or failing work.
 Pushing code is not permission to publish the app; the owner publishes.
 The GitHub push hold was lifted on December 3, 2026 after the owner confirmed
@@ -13,6 +13,12 @@ deletion of the old Resend key, and republishing. Read-only verification confirm
 production database access; exact secret-value comparisons were unavailable.
 Normal pushes are authorized. Do not rewrite or force-push history.
 Earlier delivery notes below describe the hold as it stood at those times.
+
+On December 3, 2026, the owner authorized a fresh current-code snapshot in the
+new repository after normal pushes of the original history failed on a missing
+Git object. The new repository has independent history; the original workspace
+history and original remote are preserved. Future pushes must build on the new
+repository's history, not force-push the unrelated original branch.
 
 ## Approved post-demo queue
 
