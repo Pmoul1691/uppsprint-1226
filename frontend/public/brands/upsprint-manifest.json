@@ -1,0 +1,29 @@
+{
+  "id": "/app",
+  "name": "UpSprint",
+  "short_name": "UpSprint",
+  "description": "Pick the work that matters and finish it, one Sprint at a time.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#AE4F56",
+  "icons": [
+    {
+      "src": "/brands/upsprint-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/brands/upsprint-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/brands/upsprint-app-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Daily Performance Recap - {{ date }}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #0F0F0F;
+            margin: 0;
+            padding: 0;
+            background-color: #F5F5F5;
+        }
+        .wrapper {
+            background-color: #F5F5F5;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+        .header {
+            background: linear-gradient(135deg, #0F0F0F 0%, #1a1a1a 100%);
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .logo {
+            width: 50px;
+            height: 50px;
+            background-color: #C5A059;
+            border-radius: 12px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header h1 {
+            color: #FFFFFF;
+            font-size: 28px;
+            font-weight: 300;
+            margin: 0 0 8px 0;
+            letter-spacing: 3px;
+        }
+        .header .date {
+            color: #C5A059;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            color: #0F0F0F;
+            margin-bottom: 25px;
+        }
+        
+        /* Performance Score Section */
+        .score-section {
+            background: linear-gradient(135deg, #C5A059 0%, #D4B068 100%);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #FFFFFF;
+        }
+        .score-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        .score-number {
+            font-size: 64px;
+            font-weight: 200;
+            line-height: 1;
+        }
+        .score-suffix {
+            font-size: 24px;
+            font-weight: 300;
+        }
+        .score-message {
+            margin-top: 10px;
+            font-size: 14px;
+            opacity: 0.95;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: table;
+            width: 100%;
+            margin: 25px 0;
+            border-collapse: separate;
+            border-spacing: 8px;
+        }
+        .stat-box {
+            display: table-cell;
+            background-color: #FAFAFA;
+            padding: 20px 15px;
+            text-align: center;
+            border-radius: 12px;
+            width: 25%;
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: 300;
+            color: #0F0F0F;
+        }
+        .stat-number.highlight {
+            color: #C5A059;
+        }
+        .stat-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9CA3AF;
+            margin-top: 5px;
+        }
+        
+        /* Comparison Section */
+        .comparison-section {
+            background-color: #0F0F0F;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        .comparison-title {
+            color: #C5A059;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+        .comparison-row {
+            display: table;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .comparison-row:last-child {
+            margin-bottom: 0;
+        }
+        .comparison-label {
+            display: table-cell;
+            color: #9CA3AF;
+            font-size: 14px;
+            width: 50%;
+        }
+        .comparison-bar-container {
+            display: table-cell;
+            width: 50%;
+            vertical-align: middle;
+        }
+        .comparison-bar-bg {
+            background-color: #2a2a2a;
+            border-radius: 10px;
+            height: 8px;
+            position: relative;
+        }
+        .comparison-bar-fill {
+            background: linear-gradient(90deg, #C5A059, #D4B068);
+            border-radius: 10px;
+            height: 8px;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        .comparison-value {
+            display: table-cell;
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: right;
+            width: 60px;
+            padding-left: 10px;
+        }
+        
+        /* Execution Items */
+        .section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #C5A059;
+            margin: 30px 0 15px 0;
+            border-bottom: 1px solid #E5E2DC;
+            padding-bottom: 10px;
+        }
+        .execution-item {
+            display: table;
+            width: 100%;
+            padding: 12px 0;
+            border-bottom: 1px solid #F0F0F0;
+        }
+        .execution-item:last-child {
+            border-bottom: none;
+        }
+        .execution-status {
+            display: table-cell;
+            width: 24px;
+            vertical-align: middle;
+        }
+        .status-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .status-completed {
+            background-color: #10B981;
+        }
+        .status-pending {
+            background-color: #E5E2DC;
+        }
+        .execution-text {
+            display: table-cell;
+            color: #0F0F0F;
+            font-size: 14px;
+            padding-left: 12px;
+            vertical-align: middle;
+        }
+        .execution-text.completed {
+            color: #9CA3AF;
+            text-decoration: line-through;
+        }
+        
+        /* Circle Activity */
+        .activity-item {
+            padding: 15px;
+            background-color: #FAFAFA;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .activity-item:last-child {
+            margin-bottom: 0;
+        }
+        .activity-header {
+            display: table;
+            width: 100%;
+        }
+        .activity-user {
+            display: table-cell;
+            font-weight: 600;
+            color: #0F0F0F;
+            font-size: 14px;
+        }
+        .activity-time {
+            display: table-cell;
+            text-align: right;
+            color: #9CA3AF;
+            font-size: 12px;
+        }
+        .activity-action {
+            color: #6B7280;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+        
+        /* Tomorrow's Commitments */
+        .commitment-item {
+            background-color: #FAFAFA;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid #C5A059;
+        }
+        .commitment-text {
+            font-weight: 500;
+            color: #0F0F0F;
+            font-size: 14px;
+        }
+        .commitment-category {
+            display: inline-block;
+            background-color: #C5A059;
+            color: #FFFFFF;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+        }
+        
+        /* CTA Button */
+        .cta-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #C5A059 0%, #D4B068 100%);
+            color: #FFFFFF;
+            padding: 16px 40px;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        /* Quote */
+        .quote {
+            text-align: center;
+            padding: 25px;
+            background-color: #FAFAFA;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+        .quote-text {
+            font-style: italic;
+            color: #6B7280;
+            font-size: 14px;
+        }
+        .quote-author {
+            color: #C5A059;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: #0F0F0F;
+            color: #9CA3AF;
+            padding: 30px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .footer a {
+            color: #C5A059;
+            text-decoration: none;
+        }
+        .footer-logo {
+            color: #FFFFFF;
+            font-size: 16px;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+        
+        /* Streak Badge */
+        .streak-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: #FFFFFF;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+        .streak-badge span {
+            font-size: 16px;
+            margin-right: 5px;
+        }
+        
+        .empty-state {
+            color: #9CA3AF;
+            font-style: italic;
+            padding: 15px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <div class="logo">
+                    <span style="color: white; font-size: 20px; font-weight: bold;">U</span>
+                </div>
+                <h1>DAILY RECAP</h1>
+                <div class="date">{{ date }}</div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <p class="greeting">{{ greeting_message }}</p>
+
+                <!-- Performance Score -->
+                <div class="score-section">
+                    <div class="score-label">Today's Score</div>
+                    <div class="score-number">{{ completion_rate }}<span class="score-suffix">%</span></div>
+                    <div class="score-message">{{ score_message }}</div>
+                    {% if current_streak > 0 %}
+                    <div class="streak-badge">
+                        <span>🔥</span> {{ current_streak }} day streak
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number highlight">{{ sprints_completed }}</div>
+                        <div class="stat-label">Sprints</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">{{ commitments_completed }}/{{ total_commitments }}</div>
+                        <div class="stat-label">Done</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">{{ focus_hours }}h</div>
+                        <div class="stat-label">Focus Time</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number highlight">{{ revenue_items }}</div>
+                        <div class="stat-label">Revenue Items</div>
+                    </div>
+                </div>
+
+                <!-- Comparison Section -->
+                <div class="comparison-section">
+                    <div class="comparison-title">How You Compare</div>
+                    
+                    <!-- Circle Comparison -->
+                    <div class="comparison-row">
+                        <div class="comparison-label">Your Circle Avg</div>
+                        <div class="comparison-bar-container">
+                            <div class="comparison-bar-bg">
+                                <div class="comparison-bar-fill" style="width: {{ circle_avg_rate }}%;"></div>
+                            </div>
+                        </div>
+                        <div class="comparison-value">{{ circle_avg_rate }}%</div>
+                    </div>
+                    <div class="comparison-row">
+                        <div class="comparison-label">You Today</div>
+                        <div class="comparison-bar-container">
+                            <div class="comparison-bar-bg">
+                                <div class="comparison-bar-fill" style="width: {{ completion_rate }}%;"></div>
+                            </div>
+                        </div>
+                        <div class="comparison-value">{{ completion_rate }}%</div>
+                    </div>
+                    <div class="comparison-row">
+                        <div class="comparison-label">Platform Avg</div>
+                        <div class="comparison-bar-container">
+                            <div class="comparison-bar-bg">
+                                <div class="comparison-bar-fill" style="width: {{ platform_avg_rate }}%;"></div>
+                            </div>
+                        </div>
+                        <div class="comparison-value">{{ platform_avg_rate }}%</div>
+                    </div>
+                    
+                    {% if platform_percentile %}
+                    <div style="text-align: center; margin-top: 20px; color: #C5A059; font-size: 14px;">
+                        🏆 You're in the <strong>top {{ platform_percentile }}%</strong> of UpSprint.io members today
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Today's Execution Items -->
+                <div class="section-title">Today's Work</div>
+                {% if execution_items %}
+                    {% for item in execution_items %}
+                    <div class="execution-item">
+                        <div class="execution-status">
+                            <span class="status-dot {{ 'status-completed' if item.completed else 'status-pending' }}"></span>
+                        </div>
+                        <div class="execution-text {{ 'completed' if item.completed else '' }}">{{ item.text }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty-state">No commitments tracked today</p>
+                {% endif %}
+
+                <!-- Circle Activity -->
+                <div class="section-title">Circle Highlights</div>
+                {% if circle_activity %}
+                    {% for activity in circle_activity %}
+                    <div class="activity-item">
+                        <div class="activity-header">
+                            <div class="activity-user">{{ activity.user_name }}</div>
+                            <div class="activity-time">{{ activity.time }}</div>
+                        </div>
+                        <div class="activity-action">{{ activity.action }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty-state">No circle activity today</p>
+                {% endif %}
+
+                <!-- Tomorrow's Commitments -->
+                <div class="section-title">Tomorrow's Commitments</div>
+                {% if tomorrow_commitments %}
+                    {% for commitment in tomorrow_commitments %}
+                    <div class="commitment-item">
+                        <div class="commitment-text">{{ commitment.text }}</div>
+                        {% if commitment.category %}
+                        <div class="commitment-category">{{ commitment.category }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty-state">Plan tomorrow using the 8-Hour Business Plan</p>
+                {% endif %}
+
+                <!-- CTA -->
+                <div class="cta-section">
+                    <a href="{{ app_url }}" class="cta-button">Plan Tomorrow</a>
+                </div>
+
+                <!-- Quote -->
+                <div class="quote">
+                    <div class="quote-text">"{{ daily_quote }}"</div>
+                    <div class="quote-author">{{ quote_author }}</div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <div class="footer-logo" style="color:#C15E5F;">UpSprint.io</div>
+                <p style="margin-top: 15px;">
+                    <a href="{{ settings_url }}">Manage preferences</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

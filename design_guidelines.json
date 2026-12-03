@@ -1,0 +1,96 @@
+{
+  "design_philosophy": "Digital Vellum. We are marrying the intense focus of Apple's industrial design (extreme whitespace, single-column alignment, bold typographic hierarchy) with the warmth of an editorial newspaper. Minimalist does not mean sterile. Every screen does exactly one thing, removing cognitive load. When a sprint timer is running, the rest of the UI recedes entirely. It feels like a high-end physical planner built for a top-tier real estate broker: calm, authoritative, and fiercely focused.",
+  "type_scale": {
+    "hero_numbers": "text-7xl md:text-8xl lg:text-[9rem] font-light tracking-tighter tabular-nums text-[#2C2410] leading-none",
+    "page_title": "font-serif text-4xl md:text-5xl tracking-tight text-[#2C2410] leading-tight",
+    "section_eyebrow": "font-sans text-xs font-bold tracking-[0.2em] uppercase text-[#8A6A2E]",
+    "body_copy": "font-sans text-base md:text-lg leading-relaxed text-[#2C2410]/80",
+    "label": "font-sans text-sm font-medium text-[#2C2410]",
+    "micro": "font-sans text-xs font-medium text-[#2C2410]/60",
+    "rules": "Georgia is STRICTLY for page titles and editorial quotes. Sans-serif (Liberation Sans / system stack) is for UI, labels, and numbers. NO em-dashes anywhere in user-visible copy."
+  },
+  "spacing_tokens": {
+    "p-4": "16px - Micro-padding inside inputs, buttons, and list item rows.",
+    "p-8": "32px - Standard internal card padding (SprintRoomFocusCard).",
+    "p-12": "48px - Section gaps on mobile viewports.",
+    "p-24": "96px - Major section gaps on desktop. This provides the 'Apple-style' breathing room.",
+    "p-32": "128px - Hero zone top/bottom padding to ensure singular focus.",
+    "rhythm": "Base-4 rhythm. Use generous negative space instead of borders or background tints to separate content."
+  },
+  "color_system": {
+    "background_primary": "#FDFAF4",
+    "text_primary": "#2C2410",
+    "accent_gold": "#C5A059",
+    "accent_gold_dark": "#8A6A2E",
+    "accent_crimson": "#C5392F",
+    "border_color": "#E8DFC7",
+    "card_warm": "#FBF4E4"
+  },
+  "layouts": {
+    "focus_page": {
+      "anatomy": "Single-column spine. Extreme vertical whitespace.",
+      "hero_zone": "At the top (py-24 or py-32). Centers the SprintRoomFocusCard. Massive typography showing the current or next sprint. No surrounding clutter.",
+      "todays_sprints": "Below the hero. A 3-column grid (grid-cols-1 md:grid-cols-3 gap-12). Bare minimum UI: Eyebrow (slot name), time, and up to 3 commitments. No card borders, just typographic hierarchy.",
+      "active_timer_state": "When active, the 3-column grid fades out (opacity-0 or display:none). The timer scales up to occupy the center of the screen. Absolute one-thing-per-screen rule.",
+      "recap_block": "Appears at the bottom end-of-day. Uses the warm tint (#FBF4E4) to visually distinguish it as a reflection zone, not an action zone.",
+      "mobile_flow": "Everything stacks linearly. Massive padding remains (py-12). Active timer takes 100vh height and locks scroll."
+    },
+    "sprint_room": {
+      "choose_step": "Centered on #FDFAF4. A flat, borderless 2x2 grid for camera/mic selection. Massive, clean typography. Hovering an option applies a subtle #FBF4E4 background and 1px #E8DFC7 border.",
+      "live_room": "Edge-to-edge minimalist theater. #FDFAF4 background.",
+      "header": "Flex row, p-8. Left: Back to focus (ghost button). Center: Phase Chip (Warmup/Focus/Break) + Live Countdown. Right: Settings icon.",
+      "participant_grid": "Centered in the remaining space. Soft 12px rounded rectangles for video tiles/avatars. Floating freely without a container border.",
+      "objectives_sidebar": "Fixed 320px right-side panel. 1px solid #E8DFC7 left border. Contains the 3 tagged commitments for this sprint. Checkboxes are gold (#C5A059).",
+      "minimized_dock": "Bottom-right floating pill. bg-[#FDFAF4] with a 1px #E8DFC7 border and strict shadow-xl. Contains Phase, mm:ss, and a restore/leave icon.",
+      "mobile_considerations": "Objectives sidebar is hidden behind a 'Commitments' bottom-sheet button. Participant grid becomes a horizontal scroll or tight 2x2 grid."
+    }
+  },
+  "motion_language": {
+    "focus_transition": {
+      "duration": "600ms",
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "description": "When starting a sprint, the rest of the page elements scale down to 0.95 and fade to 0. The timer text translates up and scales in. Apple-like spatial transition."
+    },
+    "phase_urgency_pulse": {
+      "duration": "2000ms",
+      "easing": "ease-in-out",
+      "description": "When the phase is MIC LOCKED or reaching the final 5 minutes, the Crimson (#C5392F) accent slowly pulses between 60% and 100% opacity on the phase chip."
+    },
+    "dock_collapse": {
+      "duration": "400ms",
+      "easing": "spring (stiffness: 300, damping: 30)",
+      "description": "Clicking 'Back to Focus' physically shrinks the entire room container down and interpolates it into the bottom-right dock pill."
+    }
+  },
+  "component_primitives": {
+    "CardEditorial": "Flat, zero shadow. bg-[#FDFAF4], border border-[#E8DFC7], rounded-2xl, p-8.",
+    "GhostAction": "Text button. text-[#8A6A2E] hover:bg-[#FBF4E4] hover:text-[#2C2410] px-4 py-2 rounded-lg transition-colors font-medium text-sm.",
+    "PhaseChip": "Capsule indicator. rounded-full px-4 py-1.5 text-xs font-bold tracking-[0.2em] uppercase. If WARMUP: bg-[#FBF4E4] text-[#8A6A2E]. If FOCUS: bg-[#C5392F]/10 text-[#C5392F].",
+    "CommitmentRow": "Flex row, items-start, gap-4, py-3. Custom checkbox (border-[#E8DFC7], checked:bg-[#C5A059]). Text gets line-through and opacity-50 when checked.",
+    "TimerDisplay": "font-light tabular-nums tracking-tighter text-[#2C2410]."
+  },
+  "anti_patterns": [
+    "NO drop shadows on UI cards. Use 1px borders (#E8DFC7) for definition instead.",
+    "NO gradients. Keep colors flat, matte, and solid to maintain the editorial print feel.",
+    "NO standard SaaS gray text (#6B7280). Always use opacities of the Ink brand color (e.g., text-[#2C2410]/60) for secondary text.",
+    "NO cramped grids. If it feels like a standard SaaS dashboard, you have failed. Give it 2x more whitespace.",
+    "NO em-dashes in copy.",
+    "NO stock photography or emojis."
+  ],
+  "persona_justification": "A 25-65-year-old real estate agent lives in the physical world of high-end properties, printed contracts, and high-stakes relationships. They don't want a toy, and they don't want a chaotic tech-bro dashboard. The 'Digital Vellum' aesthetic bridges the gap between a premium leather-bound planner and elite digital focus. It commands authority, reduces noise, and respects their time.",
+  "moments_of_delight": [
+    {
+      "name": "The Golden Hour Shift",
+      "description": "When the 75-minute focus block ends, the UI's subtle borders (and the phase chip) instantly but smoothly transition from neutral/ivory to the Crimson accent, physically altering the temperature of the screen to break their trance."
+    },
+    {
+      "name": "The Ultradian Sine",
+      "description": "A very faint, 1px gold (#C5A059 at 20% opacity) sine-wave that slowly translates horizontally behind the active timer, visually representing the 90-minute biological rhythm."
+    },
+    {
+      "name": "Typographic Snap",
+      "description": "The huge countdown timer uses tabular numerals (`tabular-nums`) paired with exact letter-spacing tracking, ensuring that as numbers tick down, the width remains absolutely rigid with zero jitter, like a high-end Swiss watch."
+    }
+  ],
+  "instructions_to_main_agent": "Read this JSON strictly. Build the React/Tailwind components using the exact hex codes and type scales defined here. Do not inject any default Shadcn aesthetics if they contradict this sparse, flat, Apple-meets-editorial guideline. Ensure all interactive elements have data-testids (e.g., data-testid='start-sprint-button'). Do not use placeholder images. If you need icons, use lucide-react."
+}

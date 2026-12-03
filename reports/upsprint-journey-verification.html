@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UpSprint: journey verification and member review</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#263b43;background:#f3f8f8;line-height:1.6}body{max-width:1000px;margin:auto;padding:40px 22px}h1{font-size:clamp(30px,5vw,48px);line-height:1.1;max-width:750px}h2{margin-top:38px;line-height:1.3}h3{line-height:1.4}p,li{max-width:850px}.eyebrow{color:#a54b50;letter-spacing:.12em;font-size:12px;font-weight:bold;text-transform:uppercase}.lead{font-size:20px;max-width:760px}.card{background:white;border:1px solid #d4e1e1;border-radius:16px;padding:22px;margin:18px 0}.notice{border-left:5px solid #ca6662;background:#fff7f3;padding:18px 22px}.muted{color:#566b73}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d7e3e3}th{background:#edf4f4}.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:12px}.blank{min-height:65px;border-bottom:1px dotted #8da1a7}a{color:#954248}@media print{body{background:white;padding:0}.card{break-inside:avoid}h2,h3{break-after:avoid}.notice{background:white}table{font-size:12px}}
+</style>
+</head>
+<body>
+<p class="eyebrow">UpSprint.io · Current build review · October 27, 2026</p>
+<h1>Make starting and repeating a Sprint easy.</h1>
+<p class="lead">The existing product should help a member choose meaningful work, focus, record progress and return. This review adds no product features.</p>
+<div class="notice"><strong>Review status: not published.</strong> The main regression checks passed. An additional real-API browser suite remains unreliable, live Room media has not been verified, and no real members have been observed yet. This is not a claim that every integration or the retention problem has been solved.</div>
+
+<h2>1. What changed in this review</h2>
+<ul>
+<li><strong>Progress refresh:</strong> saving a Sprint, completing a Commitment, editing or deleting through its card, and changing the daily Sprint target now invalidate the weekly snapshot. Returning to Progress also fetches fresh data. Manual refresh includes the snapshot.</li>
+<li><strong>Completion wording:</strong> the Commitment-done tooltip now says it saves the Sprint. It no longer promises to start the next Commitment automatically.</li>
+<li><strong>Old marketing checks:</strong> assertions now match the approved seven-day card-free trial copy, subscription prices and OneDay invitation requirements. No public copy was rewritten in this review.</li>
+<li><strong>SMS test correction:</strong> the existing evening capacity model starts its peak at 3pm, not 4pm. The test now checks that model boundary and the resulting 3pm to 8pm message. The model and outgoing message were not changed.</li>
+<li><strong>Journey safeguards:</strong> browser checks cover edit and delete confirmation, daily choices, next-day preselection, finishing versus completing a Commitment, discard confirmation, retry, reload and duplicate-save protection.</li>
+</ul>
+
+<h2>2. Verification results</h2>
+<div class="scroll"><table>
+<thead><tr><th>Layer</th><th>Result</th><th>What it establishes</th></tr></thead>
+<tbody>
+<tr><td>Backend and service checks</td><td>161 passed</td><td>Targeted security, billing lifecycle, trial and team rules, Sprint model, priorities, weekly snapshot, daily bounds, presence expiry and SMS message behavior.</td></tr>
+<tr><td>Component checks</td><td>41 passed</td><td>Navigation, Sprint setup, fixed duration, first-run copy, completion and recovery controls, daily picker, card actions, weekly display and presence behavior.</td></tr>
+<tr><td>Marketing browser checks</td><td>55 passed</td><td>Public navigation, copy, pricing and signup entry, OneDay access messaging and the other existing browser checks in that suite.</td></tr>
+<tr><td>Signed-in UI fixture checks</td><td>19 passed across completed runs</td><td>Desktop and mobile core flows, room chooser and invite routing, stateful save acknowledgments, edit/delete, daily return, trial gate, discard, retry, reload and cross-tab identity.</td></tr>
+<tr><td>Additional real-API browser suite</td><td>Unresolved</td><td>An initial basic desktop and mobile run passed against a disposable local API and Mongo database. Expanded runs also passed the desktop progress display, but are not repeatable because background route callbacks fail during navigation and teardown. Do not count this suite as fully passing.</td></tr>
+<tr><td>Live Room media and live billing providers</td><td>Not verified in this review</td><td>Chooser routing is not proof of a two-person audio/video connection. Mocked billing checks are not proof of a live charge or webhook delivery.</td></tr>
+</tbody></table></div>
+<p class="muted">The local harness uses disposable Mongo data and removes outbound-provider credentials. A fresh public-page screenshot confirmed the homepage renders. The frontend compiled with an existing missing MediaPipe source-map warning. These checks do not establish actual member comprehension or retention.</p>
+
+<h2>3. The journey to observe</h2>
+<div class="card">
+<p><strong>Start a Sprint → choose a Commitment → work alone or add/join a Room → execute → record → repeat.</strong></p>
+<p>Keep the terms consistent: <strong>Objectives are goals. Commitments are the actions chosen to achieve them. A Sprint is a focus session. A Room is shared company. Progress shows outcomes.</strong></p>
+<p>A member should understand the next action without first learning every capability in UpSprint.</p>
+</div>
+
+<h2>4. A 15-minute member review</h2>
+<p>Start with three existing members who have had difficulty using or returning to UpSprint. Use an approved test account and dummy work in the current build. Arrange access before the session. Do not expose another member's private information. Ask permission before recording. A Room exercise needs a second consenting participant.</p>
+<p><strong>Opening:</strong> “We're testing the product, not you. Please say what you're thinking. If something isn't clear, that's useful. I'll try not to explain the screens while you're using them.”</p>
+<p>Do not give a product tour first. If a member gets stuck, record the point of hesitation before offering help. Record each intervention.</p>
+<div class="scroll"><table>
+<thead><tr><th>Prompt</th><th>Watch for</th></tr></thead>
+<tbody>
+<tr><td>“Looking at this, what do you think UpSprint helps you do?”</td><td>Whether they describe the work and outcome, rather than only a timer, meeting tool or dashboard.</td></tr>
+<tr><td>“You need to follow up with a buyer. Show me how you'd prepare that work and begin focusing on it.”</td><td>First click, time to start, whether a Commitment is clear, and whether they can begin without help.</td></tr>
+<tr><td>“You'd like company while you work. Show me how you'd find or invite someone.”</td><td>Whether the Room is understood as optional company rather than another required setup step. Do not claim a real connection unless it is actually made.</td></tr>
+<tr><td>“You've worked on this, but it isn't finished. Record the session and leave the work open.”</td><td>Whether saving the Sprint is confused with completing the Commitment, and whether the saved state is clear.</td></tr>
+<tr><td>“Now show me how you'd record that the Commitment is finished, and where you'd look for your progress.”</td><td>Whether completion controls and Progress can be found. A second test Sprint may be needed to exercise Commitment done from the timer.</td></tr>
+<tr><td>“Imagine you've come back tomorrow. Show me where you'd start.”</td><td>Whether the return action is obvious without being reminded of the interface.</td></tr>
+</tbody></table></div>
+<p><strong>Closing:</strong> “What would make you come back tomorrow? What would stop you? Was there anything you expected to happen that didn't?”</p>
+<p>A short review may end a Sprint early to exercise the save controls. That is not a full focus session and is not evidence of productive use.</p>
+
+<h2>5. Observation sheet</h2>
+<p>Use participant labels, not identifying information, when circulating findings.</p>
+<div class="scroll"><table>
+<thead><tr><th>Measure</th><th>Member A</th><th>Member B</th><th>Member C</th></tr></thead>
+<tbody>
+<tr><td>Device and familiarity</td><td></td><td></td><td></td></tr>
+<tr><td>Product described in their own words</td><td></td><td></td><td></td></tr>
+<tr><td>Seconds to begin the first Sprint</td><td></td><td></td><td></td></tr>
+<tr><td>Help needed, with exact location</td><td></td><td></td><td></td></tr>
+<tr><td>Saved a Sprint while leaving work open</td><td></td><td></td><td></td></tr>
+<tr><td>Found how to complete the Commitment</td><td></td><td></td><td></td></tr>
+<tr><td>Found Progress and understood the numbers</td><td></td><td></td><td></td></tr>
+<tr><td>Could repeat without help</td><td></td><td></td><td></td></tr>
+<tr><td>Reason to return, in their words</td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<h3>Exact quotes and unexpected behavior</h3><div class="blank"></div><div class="blank"></div>
+
+<h2>6. What to do with the findings</h2>
+<ol>
+<li>Fix the point where more than one member hesitates before adding anything new.</li>
+<li>If the same concept needs explaining twice, simplify the language or sequence first.</li>
+<li>Repeat the same prompts after the change. Avoid a guided demo disguised as a usability test.</li>
+<li>Check actual return use after the review. Stated intent to return is not retention.</li>
+</ol>
+<p>The six-week drop-off needs observation over time. A three-person review can identify confusion, but cannot prove that an execution initiative will last. Review real return use at one week and again through weeks four and six using existing activity records. Separate voluntary return from use caused by a leader chasing members.</p>
+
+<h2>Technical appendix</h2>
+<p><strong>Main runtime files:</strong></p>
+<ul>
+<li><code>frontend/src/components/focus/useFocusState.js</code></li>
+<li><code>frontend/src/components/focus/DailySprintPicker.jsx</code></li>
+<li><code>frontend/src/components/focus/CommitmentCardActions.jsx</code></li>
+<li><code>frontend/src/components/focus/ActiveTimerCard.jsx</code></li>
+<li><code>frontend/src/components/DashboardPage.jsx</code></li>
+</ul>
+<p>Test updates are in the marketing homepage browser checks, authenticated entry and Sprint-finish checks, Sprint-setup and completion-summary component checks, and the SMS message test. Playwright suites now use separate output folders and a single worker.</p>
+<p>The extra local-API check is opt-in: <code>RUN_LOCAL_BROWSER_JOURNEY=1 python -m pytest tests/test_member_journey_browser.py -q -s</code> from the backend directory. It currently has unresolved route-cancellation failures. Temporary session tokens are redacted from captured output and real-credential network traces are disabled. Do not make this a release check until it is reliable without hiding real failures.</p>
+<p class="muted">No new product features. No publishing. No members contacted. Human observations remain to be collected.</p>
+</body></html>

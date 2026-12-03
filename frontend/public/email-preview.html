@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Email Template Preview</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #1a1a1a; 
+            padding: 40px;
+            margin: 0;
+        }
+        h1 { 
+            color: #C5A059; 
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .email-container {
+            max-width: 650px;
+            margin: 0 auto 60px auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .email-label {
+            background: #C5A059;
+            color: white;
+            padding: 10px 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        iframe {
+            width: 100%;
+            height: 700px;
+            border: none;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>UpSprint.io Email Templates</h1>
+    
+    <div class="email-container">
+        <div class="email-label">1. Welcome Email</div>
+        <iframe src="/api/email/preview/welcome"></iframe>
+    </div>
+    
+    <div class="email-container">
+        <div class="email-label">2. Sprint Reminder Email</div>
+        <iframe src="/api/email/preview/sprint-reminder"></iframe>
+    </div>
+    
+    <div class="email-container">
+        <div class="email-label">3. Circle Invite Email</div>
+        <iframe src="/api/email/preview/circle-invite"></iframe>
+    </div>
+</body>
+</html>

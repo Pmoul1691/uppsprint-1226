@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Progress this week</title>
+</head>
+<body style="margin:0;padding:0;background:#FDFAF4;font-family:Georgia,'Times New Roman',serif;color:#2C2410;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FDFAF4;padding:40px 20px;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #E8D4A0;">
+          <!-- Header -->
+          <tr>
+            <td style="padding:36px 40px 24px;border-bottom:1px solid #E8D4A0;">
+              <p style="font-size:11px;letter-spacing:0.25em;color:#AD893E;text-transform:uppercase;margin:0 0 8px;font-family:Arial,sans-serif;">Your Progress · Week of {{ week_label }}</p>
+              <h1 style="font-size:28px;line-height:1.2;color:#2C2410;margin:0;font-weight:600;">
+                Hey {{ first_name }},<br/>
+                here's your week on the board.
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Hero stats -->
+          <tr>
+            <td style="padding:32px 40px 8px;">
+              <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 12px;font-family:Arial,sans-serif;">This week</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="33%" align="left" valign="top" style="padding-right:8px;">
+                    <p style="margin:0;font-size:36px;font-weight:600;color:{% if current_streak >= 5 %}#22C55E{% else %}#2C2410{% endif %};line-height:1;">{{ current_streak }}{% if current_streak >= 5 %} 🔥{% endif %}</p>
+                    <p style="margin:6px 0 0;font-size:13px;color:#6b6b6b;">day streak</p>
+                  </td>
+                  <td width="33%" align="left" valign="top" style="padding:0 8px;">
+                    <p style="margin:0;font-size:36px;font-weight:600;color:#2C2410;line-height:1;">{{ tasks_executed }}</p>
+                     <p style="margin:6px 0 0;font-size:13px;color:#6b6b6b;">Commitments completed</p>
+                  </td>
+                  <td width="33%" align="left" valign="top" style="padding-left:8px;">
+                    <p style="margin:0;font-size:36px;font-weight:600;color:#2C2410;line-height:1;">{{ sprints_run }}</p>
+                     <p style="margin:6px 0 0;font-size:13px;color:#6b6b6b;">Sprints</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Secondary stats -->
+          <tr>
+            <td style="padding:20px 40px 8px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FDFAF4;border:1px solid #E8D4A0;border-radius:8px;">
+                <tr>
+                  <td width="33%" align="center" valign="middle" style="padding:16px 8px;border-right:1px solid #E8D4A0;">
+                    <p style="margin:0;font-size:22px;font-weight:600;color:#2C2410;line-height:1;">{{ focus_hours }}</p>
+                    <p style="margin:4px 0 0;font-size:12px;color:#9b9b9b;font-family:Arial,sans-serif;">focus hours</p>
+                  </td>
+                  <td width="33%" align="center" valign="middle" style="padding:16px 8px;border-right:1px solid #E8D4A0;">
+                    <p style="margin:0;font-size:22px;font-weight:600;color:#2C2410;line-height:1;">{{ avg_sprint_min }}<span style="font-size:13px;color:#9b9b9b;"> min</span></p>
+                     <p style="margin:4px 0 0;font-size:12px;color:#9b9b9b;font-family:Arial,sans-serif;">avg Sprint</p>
+                  </td>
+                  <td width="33%" align="center" valign="middle" style="padding:16px 8px;">
+                    <p style="margin:0;font-size:22px;font-weight:600;color:#2C2410;line-height:1;">{{ total_sprints_all_time }}</p>
+                     <p style="margin:4px 0 0;font-size:12px;color:#9b9b9b;font-family:Arial,sans-serif;">Sprints all-time</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Weekly rhythm bar chart -->
+          <tr>
+            <td style="padding:28px 40px 8px;">
+               <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 16px;font-family:Arial,sans-serif;">Your focus rhythm · Sprints per day</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  {% for d in daily_breakdown %}
+                  <td align="center" valign="top" style="padding:0 3px;">
+                    <div style="height:{{ d.bar_top }}px;line-height:{{ d.bar_top }}px;font-size:1px;">&nbsp;</div>
+                    <div style="height:{{ d.bar_px }}px;width:18px;background:{% if d.is_today %}#DC143C{% elif d.sprints > 0 %}#C5A059{% else %}#E8D4A0{% endif %};border-radius:3px 3px 0 0;margin:0 auto;"></div>
+                    <p style="margin:8px 0 0;font-size:11px;color:{% if d.is_today %}#DC143C{% else %}#9b9b9b{% endif %};font-family:Arial,sans-serif;">{{ d.day }}</p>
+                    <p style="margin:2px 0 0;font-size:12px;font-weight:600;color:#6b6b6b;font-family:Arial,sans-serif;">{{ d.sprints }}</p>
+                  </td>
+                  {% endfor %}
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          {% if ai_insight %}
+          <!-- AI rhythm insight (optional, omitted whenever generation fails) -->
+          <tr>
+            <td style="padding:24px 40px 4px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="padding:16px 20px;background:#FBF6E9;border-left:3px solid #AD893E;border-radius:0 8px 8px 0;">
+                    <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 8px;font-family:Arial,sans-serif;">Your rhythm, read by your coach</p>
+                    <p style="margin:0;font-size:15px;color:#2C2410;line-height:1.6;">{{ ai_insight }}</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {% endif %}
+
+          {% if recent %}
+          <!-- Recently completed -->
+          <tr>
+            <td style="padding:28px 40px 8px;">
+                   <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 12px;font-family:Arial,sans-serif;">Recently completed Commitments</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                {% for r in recent %}
+                <tr>
+                  <td style="padding:10px 14px;background:#FDFAF4;border-left:3px solid #C5A059;">
+                    <p style="margin:0;font-size:15px;color:#2C2410;line-height:1.5;">{{ r.title }}{% if r.duration %}<span style="color:#9b9b9b;font-size:13px;"> · {{ r.duration }} min</span>{% endif %}</p>
+                  </td>
+                </tr>
+                <tr><td style="height:8px;"></td></tr>
+                {% endfor %}
+              </table>
+            </td>
+          </tr>
+          {% endif %}
+
+          <!-- CTA -->
+          <tr>
+            <td style="padding:24px 40px 36px;" align="left">
+              <a href="{{ app_url }}/app" style="display:inline-block;background:#DC143C;color:#ffffff;padding:14px 32px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;font-family:Arial,sans-serif;">
+                View your Progress
+              </a>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:18px 40px;border-top:1px solid #E8D4A0;background:#FDFAF4;">
+              <p style="margin:0;font-size:11px;color:#9b9b9b;line-height:1.6;font-family:Arial,sans-serif;text-align:center;">
+                You're receiving this weekly summary because you opted in.
+                <a href="{{ app_url }}/preferences" style="color:#AD893E;text-decoration:underline;">Adjust your email preferences</a>.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

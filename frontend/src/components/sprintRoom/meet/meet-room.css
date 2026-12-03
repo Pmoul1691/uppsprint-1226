@@ -1,0 +1,482 @@
+.meet-room-shell {
+  --meet-stage-bg: var(--room-bg);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--room-text);
+  background: var(--room-bg);
+}
+
+.meet-room-shell button { min-width: 44px; min-height: 44px; }
+
+.meet-header-actions { display:flex; align-items:center; justify-self:end; gap:8px; min-width:0; }
+.meet-header-current-task { display:none; }
+.meet-current-work { flex:0 0 auto; padding:8px 20px; }
+.meet-current-work [data-testid="room-current-commitment"] { padding:12px 16px; }
+.meet-current-work [data-testid="room-current-commitment"] > div { display:flex; align-items:center; gap:16px; }
+.meet-current-work [data-testid="room-current-commitment"] > div > div { flex:1; min-width:0; }
+.meet-own-commitments { padding:12px; border-bottom:1px solid var(--room-line); }
+.meet-own-commitments button { width:100%; text-align:left; overflow-wrap:anywhere; }
+.meet-work-notice { flex:0 0 auto; padding:4px 20px; color:var(--room-secondary); font-size:14px; }
+.meet-solo-focus-stage { padding:0; overflow:hidden; display:flex; }
+.meet-solo-clock-loading { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; width:100%; padding:16px; overflow:auto; }
+.meet-room-shell [data-testid="room-current-commitment-done"],
+.meet-room-shell [data-testid="room-current-commitment-next"] { min-height:48px; min-width:112px; }
+@media (min-width:1024px) {
+  .meet-header-current-task { display:block; max-width:18vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:18px; }
+}
+
+/* Entry-card space-y margins also reach its fixed live-room child. Reset only
+   the preview's outer overlay so its footer cannot extend below the viewport. */
+[data-testid="room-join-livekit"]:has(.meet-room-shell) { margin: 0 !important; }
+
+.meet-phase-progress-track { z-index: 6; flex: 0 0 3px; background: var(--room-panel-raised); }
+.meet-phase-progress { height: 100%; }
+
+.meet-room-header {
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(40px, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--room-line);
+  background: var(--room-bg);
+}
+
+.meet-room-header-start {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.meet-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--room-line);
+  border-radius: 999px;
+  color: var(--room-text);
+  background: var(--room-panel);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.meet-back-button:hover { background: var(--room-panel-raised); }
+.meet-back-short { display: none; }
+.meet-back-button:focus-visible,
+.meet-control:focus-visible,
+.meet-menu-action:focus-visible,
+.meet-leave-button:focus-visible,
+.meet-notice-close:focus-visible {
+  outline: 2px solid var(--room-accent);
+  outline-offset: 2px;
+}
+
+.meet-room-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--room-secondary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meet-room-phase {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.meet-room-phase [data-testid="personal-room-timer"] { flex: 0 0 auto; }
+
+.meet-phase-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: var(--room-text);
+  background: var(--room-panel);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.meet-phase-dot { width: 7px; height: 7px; border-radius: 50%; }
+.meet-room-countdown {
+  color: var(--room-text);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.meet-room-count {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--room-line);
+  border-radius: 999px;
+  color: var(--room-text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.meet-room-notices { z-index: 2; flex: 0 0 auto; }
+.meet-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--room-line);
+  color: var(--room-secondary);
+  background: var(--room-panel);
+  font-size: 12px;
+  text-align: center;
+}
+.meet-notice-recording { color: #ffe0dc; background: #4b2630; }
+.meet-notice-break { color: #d6f1e8; background: #143b36; }
+.meet-notice-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #f38d82; }
+.meet-notice-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: inherit;
+}
+
+.meet-room-main {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--meet-stage-bg);
+}
+.meet-room-main.meet-room-panel-open { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+.meet-room-main .meet-room-sidepanel {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  width: auto;
+  max-width: none;
+  border-color: var(--room-line);
+  color: var(--room-text);
+  background: var(--room-panel);
+  box-shadow: none;
+}
+.meet-room-sidepanel > div:first-child { border-color: var(--room-line); }
+.meet-room-sidepanel .meet-room-rail-tab { min-height: 44px; }
+.meet-room-sidepanel .meet-room-rail-close {
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+.meet-room-sidepanel .meet-room-rail-close:focus-visible {
+  outline: 2px solid var(--room-accent);
+  outline-offset: -2px;
+}
+.meet-room-sidepanel [data-testid^="sprint-room-rail-tab-"] { color: var(--room-secondary); }
+.meet-room-sidepanel [data-testid="sprint-room-rail-tab-chat"][aria-selected="true"],
+.meet-room-sidepanel [data-testid="sprint-room-rail-tab-people"][aria-selected="true"] { color: var(--room-text); }
+.meet-room-sidepanel > div:last-child { min-height: 0; }
+.meet-room-sidepanel .meet-work-panel { min-height: 0; overflow: auto; }
+.meet-room-sidepanel input,
+.meet-room-sidepanel textarea { color: var(--room-text); background: var(--room-panel-raised); border-color: var(--room-line); }
+
+.meet-stage {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: clamp(12px, 2vw, 32px);
+  background: var(--meet-stage-bg);
+}
+
+.meet-participant-grid {
+  display: grid;
+  align-content: center;
+  align-items: stretch;
+  justify-items: stretch;
+  gap: clamp(8px, 1.2vw, 18px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: repeat(var(--meet-columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--meet-rows), minmax(0, 1fr));
+}
+
+.meet-grid-solo { max-width: none; }
+.meet-stage [data-testid^="sprint-room-tile-"] > div:last-child {
+  position: absolute !important;
+  inset: auto 0 0;
+  z-index: 3;
+  padding: 12px !important;
+  border: 0 !important;
+  /* A solid backdrop guarantees readable names even over a white video frame. */
+  background: var(--room-panel) !important;
+}
+.meet-stage [data-testid^="sprint-room-tile-"] > div:last-child > p:not(:first-child),
+.meet-stage [data-testid^="sprint-room-tile-"] > div:last-child > div { display: none !important; }
+.meet-overflow-tile {
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--room-line);
+  border-radius: 16px;
+  color: var(--room-text);
+  background: var(--room-panel);
+  font-size: 13px;
+}
+.meet-overflow-tile:hover { background: var(--room-panel-raised); }
+.meet-overflow-tile strong { font-size: clamp(24px, 4vw, 40px); font-weight: 600; }
+.meet-solo-status {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  max-width: min(520px, calc(100% - 48px));
+  padding: 10px 14px;
+  border: 1px solid var(--room-line);
+  border-radius: 999px;
+  color: var(--room-text);
+  background: var(--room-panel);
+  font-size: 13px;
+  text-align: center;
+}
+.meet-participant-grid > * { min-width: 0; min-height: 0; }
+
+.meet-stage-sharing {
+  align-items: stretch;
+  gap: 16px;
+}
+.meet-stage-speaker { display: flex; flex-direction: column; gap: 12px; }
+.meet-speaker-featured { flex: 1 1 auto; min-height: 0; }
+.meet-speaker-strip { display: flex; flex: 0 0 150px; gap: 10px; min-height: 0; overflow-x: auto; }
+.meet-speaker-person { flex: 0 0 190px; min-height: 0; }
+.meet-share-main {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--room-line);
+  border-radius: 16px;
+  background: #07111c;
+}
+.meet-share-video { width: 100%; height: 100%; object-fit: contain; }
+.meet-share-label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  padding: 8px 12px;
+  border: 1px solid var(--room-line);
+  border-radius: 999px;
+  color: var(--room-text);
+  background: var(--room-panel);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meet-share-strip {
+  display: flex;
+  flex: 0 0 210px;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.meet-share-person { min-height: 120px; flex: 1 0 120px; }
+
+.meet-room-footer {
+  z-index: 5;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--room-line);
+  background: var(--room-bg);
+}
+.meet-room-footer [data-testid="sprint-room-control-bar"] {
+  width: max-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--room-panel);
+}
+.meet-control {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.meet-control-quiet { color: var(--room-text); }
+.meet-control-quiet:hover { background: var(--room-panel-raised); }
+.meet-desktop-control-label { display: inline; }
+.meet-disabled { opacity: .55; cursor: not-allowed; }
+.meet-unread {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  color: #fff;
+  background: #b33a36;
+  font-size: 10px;
+  line-height: 17px;
+}
+.meet-more-wrap { position: relative; }
+.meet-more-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(310px, calc(100vw - 24px));
+  max-height: min(70dvh, 560px);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--room-line);
+  border-radius: 16px;
+  color: var(--room-text);
+  background: var(--room-panel);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 28%);
+}
+.meet-menu-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--room-text);
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
+}
+.meet-menu-action:hover { background: var(--room-panel-raised); }
+.meet-menu-control { justify-content: flex-start; }
+.meet-menu-control > div { width: 100%; }
+.meet-leave-button {
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: #a12e2b;
+  font-size: 14px;
+  font-weight: 600;
+}
+.meet-leave-button:hover { background: #852420; }
+.meet-leave-confirm { color: #fff; background: #76211e; }
+
+@media (max-width: 767px) {
+  .meet-room-header {
+    grid-template-columns: minmax(0, 1fr) auto minmax(30px, auto);
+    gap: 6px;
+    min-height: 60px;
+    padding: 6px 10px;
+  }
+  .meet-room-header-start { gap: 0; }
+  .meet-back-button { gap: 5px; padding: 0 8px; font-size: 12px; }
+  .meet-room-title { display: none; }
+  .meet-phase-chip { gap: 5px; padding: 6px 8px; font-size: 10px; }
+  .meet-room-countdown { font-size: 14px; }
+  .meet-room-count { min-height: 34px; padding: 0 8px; font-size: 12px; }
+  .meet-room-main.meet-room-panel-open {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(220px, 42%);
+  }
+  .meet-room-main .meet-room-sidepanel { min-height: 0; border-top: 1px solid var(--room-line); }
+  .meet-room-footer { padding: 8px 6px max(8px, env(safe-area-inset-bottom)); }
+  .meet-room-footer [data-testid="sprint-room-control-bar"] { gap: 2px; padding: 4px; }
+  .meet-control { min-width: 44px; padding: 0 8px; }
+  .meet-desktop-control-label { display: none; }
+  .meet-share-strip {
+    flex: 0 0 84px;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .meet-stage-sharing { flex-direction: column; }
+  .meet-share-person { flex: 0 0 128px; min-height: 0; }
+  .meet-room-panel-open .meet-stage { min-height: 180px; }
+}
+
+@media (max-width: 390px) {
+  .meet-room-header { padding-right: 8px; padding-left: 8px; }
+  .meet-room-phase { gap: 4px; }
+  .meet-room-phase [data-testid="personal-room-timer"] { padding-right: 6px; padding-left: 6px; }
+  .meet-room-phase [data-testid="personal-room-round"] > span:first-child { font-size: 9px; }
+  .meet-room-phase [data-testid="personal-room-countdown"] { font-size: 11px; }
+  .meet-back-button { padding: 0 6px; }
+  .meet-back-full { display: none; }
+  .meet-back-short { display: inline; }
+  .meet-phase-chip { font-size: 9px; }
+  .meet-room-count { gap: 4px; padding: 0 6px; }
+  .meet-room-footer [data-testid="sprint-room-control-bar"] { gap: 0; }
+  .meet-leave-button { min-width: 60px; padding: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meet-room-shell *, .meet-room-shell *::before, .meet-room-shell *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Five labeled controls fit without a scrolling toolbar. */
+@media (max-width:600px) {
+  .meet-current-work { padding:8px; }
+  .meet-current-work [data-testid="room-current-commitment"] > div { display:block; }
+  .meet-current-work [data-testid="room-current-commitment"] > div > div + div { margin-top:8px; }
+  .meet-room-phase .meet-phase-chip { display:none; }
+  .meet-room-footer .meet-desktop-control-label { display:inline; font-size:11px; line-height:14px; white-space:nowrap; }
+  .meet-room-footer .meet-control { flex-direction:column; gap:2px; padding:4px 6px; min-height:52px; min-width:52px; }
+  .meet-room-phase [data-testid="personal-room-countdown"] { font-size:20px; line-height:24px; }
+}
+.meet-room-phase [data-testid="personal-room-countdown"] { font-size:22px; line-height:28px; }

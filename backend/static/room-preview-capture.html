@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1300">
+  <title>UpSprint.io Room Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Roboto', system-ui, -apple-system, sans-serif; background: #ffffff; margin: 0; padding: 40px; }
+    .tile-gradient {
+      background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.60) 100%);
+    }
+    .progress-bar { height: 4px; border-radius: 9999px; background: rgba(255,255,255,0.10); overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; border-radius: 9999px; background: #8AB4F8; }
+    .commit-done { font-size: 11px; line-height: 1.3; display: flex; align-items: center; gap: 4px; color: rgba(255,255,255,0.45); text-decoration: line-through; margin-top: 3px; }
+    .commit-active { font-size: 11px; line-height: 1.3; display: flex; align-items: center; gap: 4px; color: rgba(255,255,255,0.85); margin-top: 3px; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div style="width:1100px;margin:0 auto;">
+
+    <!-- Product window -->
+    <div style="border-radius:24px;background:#202124;padding:16px;box-shadow:0 40px 80px -32px rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.10);">
+      <div style="border-radius:16px;background:#202124;padding:8px;">
+
+        <!-- 2×2 tile grid -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+
+          <!-- TILE 1: JM — blue, active glow, mic on, 1/3 done -->
+          <div style="position:relative;display:flex;flex-direction:column;border-radius:12px;background:#3C4043;overflow:hidden;box-shadow:0 0 0 2px #8AB4F8, 0 10px 30px -12px rgba(138,180,248,0.5);">
+            <!-- Header zone (avatar area) -->
+            <div style="position:relative;height:104px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+              <!-- Mic on -->
+              <svg style="position:absolute;top:10px;right:10px;color:rgba(255,255,255,0.7);" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.70)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/>
+              </svg>
+              <!-- Avatar -->
+              <span style="width:56px;height:56px;border-radius:9999px;background:#1A73E8;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:500;">JM</span>
+            </div>
+            <!-- Commitments -->
+            <div class="tile-gradient" style="flex:1;padding:10px 12px;text-align:left;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.60);">Working on</span>
+                <span style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.55);font-variant-numeric:tabular-nums;">1/3</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:33.3%"></div></div>
+              <div class="commit-done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#81C995" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg><span class="truncate">Book the review call</span></div>
+              <div class="commit-active"><span style="flex-shrink:0;color:rgba(255,255,255,0.40);">·</span><span class="truncate">Outline the Q3 sales deck</span></div>
+              <div class="commit-active"><span style="flex-shrink:0;color:rgba(255,255,255,0.40);">·</span><span class="truncate">Draft the cover email</span></div>
+            </div>
+          </div>
+
+          <!-- TILE 2: RA — red, mic OFF badge, 0/2 done -->
+          <div style="position:relative;display:flex;flex-direction:column;border-radius:12px;background:#3C4043;overflow:hidden;">
+            <div style="position:relative;height:104px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+              <!-- Mic off badge -->
+              <span style="position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:9999px;background:#EA4335;display:flex;align-items:center;justify-content:center;">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="2" y1="2" x2="22" y2="22"/>
+                  <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5.18"/>
+                  <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/>
+                </svg>
+              </span>
+              <span style="width:56px;height:56px;border-radius:9999px;background:#EA4335;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:500;">RA</span>
+            </div>
+            <div class="tile-gradient" style="flex:1;padding:10px 12px;text-align:left;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.60);">Working on</span>
+                <span style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.55);font-variant-numeric:tabular-nums;">0/2</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+              <div class="commit-active"><span style="flex-shrink:0;color:rgba(255,255,255,0.40);">·</span><span class="truncate">Clear the inbox to zero</span></div>
+              <div class="commit-active"><span style="flex-shrink:0;color:rgba(255,255,255,0.40);">·</span><span class="truncate">Reply to 3 priority threads</span></div>
+            </div>
+          </div>
+
+          <!-- TILE 3: SP — amber, mic on, 1/2 done -->
+          <div style="position:relative;display:flex;flex-direction:column;border-radius:12px;background:#3C4043;overflow:hidden;">
+            <div style="position:relative;height:104px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+              <svg style="position:absolute;top:10px;right:10px;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.70)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/>
+              </svg>
+              <span style="width:56px;height:56px;border-radius:9999px;background:#F9AB00;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:500;">SP</span>
+            </div>
+            <div class="tile-gradient" style="flex:1;padding:10px 12px;text-align:left;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.60);">Working on</span>
+                <span style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.55);font-variant-numeric:tabular-nums;">1/2</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+              <div class="commit-done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#81C995" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg><span class="truncate">Fix the timeline notes</span></div>
+              <div class="commit-active"><span style="flex-shrink:0;color:rgba(255,255,255,0.40);">·</span><span class="truncate">Edit chapter three</span></div>
+            </div>
+          </div>
+
+          <!-- TILE 4: Y — green, isYou ring, mic on, 2/3 done -->
+          <div style="position:relative;display:flex;flex-direction:column;border-radius:12px;background:#3C4043;overflow:hidden;box-shadow:0 0 0 1px rgba(138,180,248,0.6);">
+            <div style="position:relative;height:104px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+              <svg style="position:absolute;top:10px;right:10px;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.70)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/>
+              </svg>
+              <span style="width:56px;height:56px;border-radius:9999px;background:#0F9D58;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:500;">Y</span>
+            </div>
+            <div class="tile-gradient" style="flex:1;padding:10px 12px;text-align:left;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.60);">You · working on</span>
+                <span style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.55);font-variant-numeric:tabular-nums;">2/3</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:66.7%"></div></div>
+              <div class="commit-done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#81C995" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg><span class="truncate">Update the CRM</span></div>
+              <div class="commit-done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#81C995" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg><span class="truncate">Block tomorrow's focus</span></div>
+              <div class="commit-active"><span style="flex-shrink:0;color:rgba(255,255,255,0.40);">·</span><span class="truncate">Send the signed proposal</span></div>
+            </div>
+          </div>
+
+        </div><!-- /grid -->
+
+        <!-- Timer + control bar -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:0 4px;">
+          <div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:9999px;background:#3C4043;color:white;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8AB4F8" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span style="font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;">73:58</span>
+            <span style="font-size:12px;color:rgba(255,255,255,0.60);">· Deep Work</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:36px;height:36px;border-radius:9999px;background:#3C4043;display:flex;align-items:center;justify-content:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.90)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/>
+              </svg>
+            </span>
+            <span style="width:36px;height:36px;border-radius:9999px;background:#3C4043;display:flex;align-items:center;justify-content:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.90)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </span>
+            <span style="width:36px;height:36px;border-radius:9999px;background:#EA4335;display:flex;align-items:center;justify-content:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+                <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6.26-6.2A19.79 19.79 0 0 1 .36 .72 2 2 0 0 1 2.34-1.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L6.3 7.72a16 16 0 0 0 4.38 5.59z"/>
+                <line x1="23" y1="1" x2="1" y2="23"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+      </div><!-- /inner rounded-2xl -->
+    </div><!-- /outer card -->
+
+    <!-- Caption chips -->
+    <div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+
+      <!-- Chip 1: ON (blue) — timer -->
+      <div style="display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px 16px;background:#E8F0FE;border:1px solid rgba(26,115,232,0.4);color:#1B66C9;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span style="font-size:14px;font-weight:500;line-height:1.35;">One shared 90-minute timer</span>
+      </div>
+
+      <!-- Chip 2: ON (blue) — commitments visible -->
+      <div style="display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px 16px;background:#E8F0FE;border:1px solid rgba(26,115,232,0.4);color:#1B66C9;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span style="font-size:14px;font-weight:500;line-height:1.35;">Everyone's commitments, in the open</span>
+      </div>
+
+      <!-- Chip 3: OFF (gray) — closes in real time -->
+      <div style="display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px 16px;background:#F1F3F4;border:1px solid #DADCE0;color:#5F6368;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA0A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/>
+        </svg>
+        <span style="font-size:14px;font-weight:500;line-height:1.35;">Commitments close in real time</span>
+      </div>
+
+    </div><!-- /chips -->
+
+  </div><!-- /1100px container -->
+</body>
+</html>

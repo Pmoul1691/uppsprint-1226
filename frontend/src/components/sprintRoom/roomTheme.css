@@ -1,0 +1,126 @@
+/* The room palette is scoped to live-room surfaces. Never put these tokens on
+   html/body: Today, public room previews, and the rest of the app stay light. */
+.sprint-room-theme {
+  --room-bg: #10243d;
+  --room-panel: #193451;
+  --room-panel-raised: #234363;
+  --room-tile: #25496f;
+  --room-line: #58718c;
+  --room-text: #f8fbff;
+  --room-secondary: #d5e2f1;
+  --room-muted: #cfdcec;
+  --room-avatar: #4f83bd;
+  --room-accent: #8dbbff;
+  --room-accent-hover: #a7cbff;
+  --room-accent-ink: #10243d;
+  --room-accent-rgb: 141 187 255;
+  --room-accent-hover-rgb: 167 203 255;
+  --room-accent-ink-rgb: 16 36 61;
+  --room-accent-wash: #294867;
+  --room-accent-wash-rgb: 41 72 103;
+  --room-recovery: #8fd5c1;
+  --room-danger: #ffd0cc;
+  --room-danger-wash: #543b49;
+
+  --canvas: var(--room-bg);
+  --paper: var(--room-panel);
+  --surface: var(--room-panel);
+  --section-tint: var(--room-panel-raised);
+  --ink: var(--room-text);
+  --ink-2: var(--room-secondary);
+  --ink-3: var(--room-muted);
+  --text-secondary: var(--room-secondary);
+  --text-light: var(--room-muted);
+  --tile-ink: var(--room-text);
+  --tile-muted: var(--room-secondary);
+  --line: var(--room-line);
+  --line-strong: #8199b2;
+  --border-light: #526d89;
+  --app-action: var(--room-accent);
+  --app-action-hover: var(--room-accent-hover);
+  --app-action-dim: var(--room-accent-wash);
+  --app-on-action: var(--room-accent-ink);
+  --app-action-rgb: var(--room-accent-rgb);
+  --app-action-hover-rgb: var(--room-accent-hover-rgb);
+  --app-on-action-rgb: var(--room-accent-ink-rgb);
+  --accent-wash: var(--room-accent-wash);
+  --accent-wash-rgb: var(--room-accent-wash-rgb, 41 72 103);
+  --recovery: var(--room-recovery);
+  --recovery-text: #c8f0e4;
+  --recovery-wash: #244e49;
+  --error: var(--room-danger);
+  --error-wash: var(--room-danger-wash);
+  color: var(--room-text);
+  color-scheme: dark;
+}
+
+.sprint-room-theme :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--room-accent-hover);
+  outline-offset: 3px;
+}
+
+.sprint-room-theme :is(button, a, input, select, textarea) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keep disabled text legible; disabled state still comes from the native
+   attribute and existing cursor/interaction rules, not reduced contrast. */
+.sprint-room-theme :disabled {
+  opacity: 1;
+}
+
+.sprint-room-theme :is(button, a) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.sprint-room-theme :is(input, select, textarea) {
+  min-height: 44px;
+}
+
+.sprint-room-theme [data-testid^="sprint-room-"],
+.sprint-room-theme [data-testid^="mini-room-"] {
+  color-scheme: dark;
+}
+
+/* Deliberate room-local treatment for places that historically used literal
+   pale backgrounds instead of the room's semantic tokens. */
+.sprint-room-theme .bg-white,
+.sprint-room-theme .bg-slate-50,
+.sprint-room-theme .bg-gray-50,
+.sprint-room-theme .bg-neutral-50 {
+  background-color: var(--room-panel) !important;
+}
+
+.sprint-room-theme .text-black,
+.sprint-room-theme .text-gray-900,
+.sprint-room-theme .text-slate-900 {
+  color: var(--room-text) !important;
+}
+
+.sprint-room-theme .border-gray-200,
+.sprint-room-theme .border-slate-200 {
+  border-color: var(--room-line) !important;
+}
+
+/* The embedded toolbar/popover and portaled dialogs receive the same local
+   variables on their own root, so they do not depend on document-wide mode. */
+.sprint-room-theme [role="dialog"],
+.sprint-room-theme [data-testid="room-invite-modal"],
+.sprint-room-theme [data-testid="recording-consent-modal"] {
+  color: var(--room-text);
+}
+
+.sprint-room-theme[data-sonner-toast] :is([data-description], [data-close-button]) {
+  color: var(--room-secondary);
+}
+
+.sprint-room-theme[data-sonner-toast] [data-close-button] {
+  background: var(--room-panel-raised);
+  border-color: var(--room-line);
+}
+
+.sprint-room-theme[data-sonner-toast] [data-button] {
+  background: var(--room-accent);
+  color: var(--room-accent-ink);
+}

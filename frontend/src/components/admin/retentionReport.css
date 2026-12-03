@@ -1,0 +1,4 @@
+/* Keep the existing global launcher out of this read-only report only. */
+body:has([data-testid="retention-report"]) [data-testid="create-room-now-fab"] {
+  display: none;
+}

@@ -1,0 +1,283 @@
+modules = ["web", "python-3.12", "nodejs-22"]
+[agent]
+expertMode = true
+stack = "BEST_EFFORT_FALLBACK"
+integrations = ["twilio:1.0.0", "python_anthropic_ai_integrations:1.0.0", "python_openai_ai_integrations:1.0.0"]
+
+[nix]
+channel = "stable-25_05"
+packages = ["awsebcli", "borgbackup", "c-ares", "cacert", "cargo", "freetype", "gitFull", "glibcLocales", "grpc", "iana-etc", "lcms2", "libev", "libffi", "libiconv", "libimagequant", "libjpeg", "libtiff", "libwebp", "libxcrypt", "libyaml", "openjpeg", "openssl", "pkg-config", "playwright-driver", "rustc", "tcl", "tk", "zeromq", "zlib"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "MongoDB"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Backend API"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "marketing-build"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "py-compile"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "seo-tests"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "seo-lockstep"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "data-health-tests"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "coaching-retired-tests"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "multiplan-seed-tests"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "auth-billing-tests"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "authed-api-tests"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "stage2-release"
+
+[[workflows.workflow]]
+name = "MongoDB"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "mongod --dbpath backend/.mongodata --port 27017 --bind_ip 127.0.0.1"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow]]
+name = "Backend API"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && MONGO_URL=mongodb://127.0.0.1:27017 python -m uvicorn server:app --host 0.0.0.0 --port 8000"
+waitForPort = 8000
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd frontend && npm install --prefer-offline --no-audit --no-fund --legacy-peer-deps && npm start"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow]]
+name = "marketing-build"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd frontend && npm run build:marketing && npm run test:marketing"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "py-compile"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python -m py_compile server.py seo_meta.py"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "seo-tests"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python -m pytest tests/test_seo_meta.py -q"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "seo-lockstep"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python -m pytest tests/test_seo_lockstep.py -q"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "data-health-tests"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python -m pytest tests/test_data_health.py -q"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "lazy-sdk-tests"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && env -u MONGO_URL python -m pytest tests/test_lazy_sdk_loaders.py -q"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "coaching-retired-tests"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && env -u MONGO_URL python -m pytest tests/test_coaching_summaries_retired.py -q"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow]]
+name = "multiplan-seed-tests"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && env -u MONGO_URL python -m pytest tests/test_operating_plan_multiplan_seed.py -q"
+
+[workflows.workflow.metadata]
+outputType = "console"
+isValidation = true
+
+[[workflows.workflow]]
+name = "auth-billing-tests"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python -m pytest tests/test_magic_link.py tests/test_subscription_portal.py tests/test_billing_subscription.py -q"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "authed-api-tests"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python -m pytest tests/test_subscription_portal.py tests/test_billing_subscription.py -q"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "stage2-release"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd frontend && npm run test:stage2"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[ports]]
+localPort = 4179
+externalPort = 3000
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 5001
+externalPort = 3002
+
+[[ports]]
+localPort = 8000
+externalPort = 8000
+
+[[ports]]
+localPort = 23636
+externalPort = 3001
+
+[deployment]
+deploymentTarget = "vm"
+run = ["bash", "-c", "cd backend && python3 -m uvicorn server:app --host 0.0.0.0 --port 5000 --workers 1"]
+build = ["bash", "-c", "cd frontend && npm install --legacy-peer-deps --no-audit --no-fund && npm run test:stage2 && npm run build:marketing && npm run build && rm -rf node_modules/.cache && cd ../backend && python3 -m compileall . -q"]
+ignorePorts = false
+
+[userenv]
+
+[userenv.production]
+DB_NAME = "ultradia"
+SMS_AUTOMATED_ENABLED = "false"
+FULTON_GRACE_SUBDOMAIN_LIVE = "true"
+MEET_ROOM_LAYOUT_EMAILS = "peter@1691inc.com,peter@fultongrace.com"
+MEET_ROOM_LAYOUT_MODE = "allowlist"
+OUTREACH_NOTES_EMAILS = "peter@1691inc.com"
+OUTREACH_NOTES_MODE = "allowlist"
+
+[userenv.shared]
+ADMIN_EMAILS = "peter@1691inc.com,isabel@1691inc.com"
+REFERRAL_REFERRALS_PER_GRANT = "10"
+REFERRAL_MONTHS_PER_GRANT = "1"
+REFERRAL_REWARDS_ENABLED = "true"
+TWILIO_PHONE_NUMBER = "+17739005130"
+SPRINT_PLANS_ENABLED = "true"
+OPERATING_PLANS_ENABLED = "true"
+COACHING_SUMMARIES_ENABLED = "true"
+
+[userenv.development]
+MEET_ROOM_LAYOUT_EMAILS = "peter@1691inc.com"
+MEET_ROOM_LAYOUT_MODE = "allowlist"
+OUTREACH_NOTES_EMAILS = "peter@1691inc.com"
+OUTREACH_NOTES_MODE = "allowlist"
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 240000

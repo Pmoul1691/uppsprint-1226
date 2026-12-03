@@ -1,0 +1,137 @@
+/* Shared application shell uses semantic light/dark tokens from index.css. */
+
+* {
+  font-family: var(--font-body);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Quiet, semantic scrollbar treatment. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-light);
+}
+
+/* Focused interaction transitions stay short and predictable. */
+button, input, textarea, select {
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
+}
+
+/* Focus states use the active semantic action token. */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--app-action);
+  outline-offset: 2px;
+}
+
+/* Card hover effects */
+.hover-lift {
+  transition: transform 150ms ease-out;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+/* Sprint card hover */
+[data-testid^="sprint-card-"] {
+  transition: transform 150ms ease-out;
+}
+
+[data-testid^="sprint-card-"]:hover {
+  transform: translateY(-4px);
+}
+
+/* Input placeholder styling */
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-light);
+}
+
+/* Button active states */
+button:active {
+  transform: scale(0.98);
+}
+
+/* Cognitive load color borders use the member semantic palette. */
+.cognitive-peak { border-left: 4px solid var(--app-action); }
+.cognitive-high { border-left: 4px solid var(--status-info); }
+.cognitive-moderate { border-left: 4px solid var(--text-light); }
+.cognitive-low { border-left: 4px solid var(--status-success); }
+
+/* Milestone celebration */
+@keyframes celebrate {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.1) rotate(-5deg); }
+  50% { transform: scale(1.1) rotate(5deg); }
+  75% { transform: scale(1.1) rotate(-5deg); }
+  100% { transform: scale(1); }
+}
+
+.milestone-item {
+  animation: celebrate 0.6s ease;
+}
+
+/* Action copy stays flat and readable against its surface. */
+.text-action {
+  color: var(--app-action);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-lift, .hover-lift:hover,
+  [data-testid^="sprint-card-"], [data-testid^="sprint-card-"]:hover,
+  button:active, .milestone-item {
+    animation: none;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Selection color */
+::selection {
+  background: var(--app-action-dim);
+  color: var(--ink);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .grid-cols-12 {
+    grid-template-columns: 1fr;
+  }
+  
+  .col-span-4, .col-span-8 {
+    grid-column: span 1;
+  }
+}
+
+/* Print styles */
+@media print {
+  [data-testid="header"],
+  [data-testid="whats-next-btn"],
+  button {
+    display: none !important;
+  }
+  
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}

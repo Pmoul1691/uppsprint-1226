@@ -1,0 +1,6 @@
+/* The shell owns member gutters. The same page components retain their own
+   gutters when rendered outside that shell, such as a full-screen preview. */
+.member-column .member-page {
+  max-width: 100%;
+  padding-inline: 0;
+}

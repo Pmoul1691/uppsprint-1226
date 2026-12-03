@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <img src="icons/icon32.png" alt="" width="20" height="20" />
+    <span class="brand">UpSprint.io</span>
+  </header>
+
+  <!-- Signed out -->
+  <section id="view-signed-out" class="view hidden">
+    <p class="lede">Sign in on upsprint.io and the extension picks up your session automatically.</p>
+    <button id="btn-sign-in" class="btn-primary">Sign in on upsprint.io</button>
+    <p class="hint">Already signed in? Open any upsprint.io tab once and come back.</p>
+  </section>
+
+  <!-- Needs re-auth -->
+  <section id="view-reauth" class="view hidden">
+    <p class="lede">Your session expired. Open upsprint.io to reconnect.</p>
+    <button id="btn-reauth" class="btn-primary">Reconnect on upsprint.io</button>
+  </section>
+
+  <!-- Signed in -->
+  <section id="view-main" class="view hidden">
+    <div id="phase-card" class="phase-card">
+      <div class="phase-label" id="phase-label"></div>
+      <div class="phase-sprint" id="phase-sprint"></div>
+      <div class="phase-countdown" id="phase-countdown"></div>
+      <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="toggle-block" />
+      <span>Block distracting sites during focus</span>
+    </label>
+    <label class="toggle-row">
+      <input type="checkbox" id="toggle-notify" />
+      <span>Phase notifications</span>
+    </label>
+
+    <details class="blocklist">
+      <summary>Blocked sites</summary>
+      <textarea id="blocklist-input" rows="6" spellcheck="false" placeholder="one domain per line"></textarea>
+      <button id="btn-save-blocklist" class="btn-secondary">Save list</button>
+      <span id="blocklist-saved" class="saved-note hidden">Saved</span>
+    </details>
+
+    <footer class="footer">
+      <span id="user-label" class="user-label"></span>
+      <span class="footer-links">
+        <a href="#" id="link-open-app">Open app</a>
+        <a href="#" id="link-sign-out">Sign out</a>
+      </span>
+    </footer>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

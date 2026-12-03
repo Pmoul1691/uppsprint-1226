@@ -1,0 +1,841 @@
+diff --git a/backend/routes/cowork_calendar.py b/backend/routes/cowork_calendar.py
+index 75f0497a..f4bedad8 100644
+--- a/backend/routes/cowork_calendar.py
++++ b/backend/routes/cowork_calendar.py
+@@ -259,7 +259,7 @@ async def book_slot(body: BookBody, request: Request, background_tasks: Backgrou
+     user = await _get_user(request)
+     from services.fulton_grace_rooms import restricted
+     if await restricted(db, user, request):
+-        raise HTTPException(403, "Join a Fulton Grace Room from Rooms.")
++        raise HTTPException(403, "Join Fulton Grace Focus from Rooms.")
+     from services.freemium import ensure_pro_access
+     await ensure_pro_access(user, db)
+     if body.room_key not in VALID_ROOM_KEYS:
+diff --git a/backend/routes/fulton_grace_rooms.py b/backend/routes/fulton_grace_rooms.py
+index fb857430..81c8c77a 100644
+--- a/backend/routes/fulton_grace_rooms.py
++++ b/backend/routes/fulton_grace_rooms.py
+@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, field_validator
+ 
+ from db import db
+ from routes.scheduled_rooms import _get_user, next_occurrences
+-from services.brokerage_programs import FULTON_GRACE_ID
++from services.brokerage_programs import FULTON_GRACE_ID, schedule_label
+ from services.fulton_grace_rooms import require_member, restricted, visible_scheduled
+ 
+ router = APIRouter(prefix="/api/fulton-grace/rooms")
+@@ -18,7 +18,8 @@ CENTRAL = ZoneInfo("America/Chicago")
+ 
+ class RoomInput(BaseModel):
+     name: str = Field(min_length=2, max_length=80)
+-    kind: Literal["office_hours", "private"] = "private"
++    # private: the creator and invitees. team: every Fulton Grace member.
++    kind: Literal["office_hours", "private", "team"] = "private"
+     start_date: str | None = None
+     start_time: str | None = None
+     duration_minutes: int = Field(default=90, ge=30, le=180)
+@@ -77,11 +78,14 @@ async def room_context(request: Request):
+         "organization_id": FULTON_GRACE_ID, "status": "active",
+     }, {"_id": 0}).sort("created_at", -1).to_list(length=500)
+     docs = await visible_scheduled(db, user, request, docs)
++    now = datetime.now(timezone.utc)
+     for doc in docs:
+         doc["kind"] = doc.get("fulton_room_kind", "office_hours")
+-        doc["next_occurrences"] = [d.isoformat() for d in next_occurrences(
+-            doc["recurrence"], n=3, after=datetime.now(timezone.utc) - timedelta(
+-                minutes=doc["recurrence"]["duration_minutes"]))]
++        duration = timedelta(minutes=doc["recurrence"]["duration_minutes"])
++        upcoming = next_occurrences(doc["recurrence"], n=3, after=now - duration)
++        doc["next_occurrences"] = [d.isoformat() for d in upcoming]
++        doc["open_now"] = bool(upcoming) and upcoming[0] <= now < upcoming[0] + duration
++        doc["schedule_label"] = schedule_label(doc["recurrence"])
+         doc["can_edit"] = doc["owner_user_id"] == user["user_id"]
+         # No participant attendance or external invite email is exposed.
+         for key in ("participants", "invitees", "invitee_google_event_ids", "share_token"):
+diff --git a/backend/routes/group_spaces.py b/backend/routes/group_spaces.py
+index f8af3e98..593afcc1 100644
+--- a/backend/routes/group_spaces.py
++++ b/backend/routes/group_spaces.py
+@@ -92,13 +92,19 @@ def _commitment(row):
+ @router.get("")
+ async def list_spaces(request: Request):
+     user = await _get_user(request)
+-    platform = await _is_platform(request)
++    from services.partner_hosts import is_fulton_grace_request
++    # The Fulton Grace site never lists other groups, even for platform admins.
++    fulton_host = is_fulton_grace_request(request)
++    platform = not fulton_host and await _is_platform(request)
+     memberships = await db.partner_memberships.find({
+         "user_id": user["user_id"], "status": "active",
+     }, {"_id": 0}).to_list(1000)
+     by_org = {m["organization_id"]: m for m in memberships}
+     query = {"status": "active", "group_space_enabled": True}
+-    if not platform:
++    if fulton_host:
++        from services.brokerage_programs import FULTON_GRACE_ID
++        query["organization_id"] = FULTON_GRACE_ID if FULTON_GRACE_ID in by_org else {"$in": []}
++    elif not platform:
+         query["organization_id"] = {"$in": list(by_org)}
+     orgs = await db.partner_organizations.find(query, {"_id": 0}).sort("name", 1).to_list(1000)
+     return {"spaces": [_safe_space(o, by_org.get(o["organization_id"]), platform) for o in orgs],
+diff --git a/backend/routes/live_rooms.py b/backend/routes/live_rooms.py
+index a80f39b8..4ab61d1d 100644
+--- a/backend/routes/live_rooms.py
++++ b/backend/routes/live_rooms.py
+@@ -121,8 +121,8 @@ LIVE_ROOMS: List[Dict[str, str]] = [
+ # Cohort rooms are intentionally kept out of the public catalogue and peek.
+ # The static key means every member shares the same always-available lounge.
+ COHORT_ROOMS: List[Dict[str, str]] = [
+-    {"key": "fulton-grace", "name": "Fulton Grace Room",
+-     "description": "Always open for Fulton Grace agents. Join any time.",
++    {"key": "fulton-grace", "name": "Fulton Grace Focus",
++     "description": "Open 24 hours for Fulton Grace agents. Join any time.",
+      "mode": "freeform", "theme": "focus", "vibe": "quiet", "cohort_only": True,
+      "visibility": "private", "organization_id": "partner_org_fulton_grace"},
+     {"key": "sober-founders", "name": "Sober Founders",
+diff --git a/backend/routes/sprint_days.py b/backend/routes/sprint_days.py
+index 6bc65265..dd2be6b3 100644
+--- a/backend/routes/sprint_days.py
++++ b/backend/routes/sprint_days.py
+@@ -185,7 +185,7 @@ async def start(body: Start, request: Request):
+     user = await _get_user(request)
+     from services.fulton_grace_rooms import restricted
+     if body.mode == "community" and await restricted(db, user, request):
+-        raise HTTPException(403, "Join the Fulton Grace Room from Today.")
++        raise HTTPException(403, "Join Fulton Grace Focus from Today.")
+     await service.scope_access(user, body.scope, platform=await _is_platform(request))
+     from services import room_pass
+     pass_claim = None
+diff --git a/backend/services/brokerage_programs.py b/backend/services/brokerage_programs.py
+index 63f8f80f..38747b27 100644
+--- a/backend/services/brokerage_programs.py
++++ b/backend/services/brokerage_programs.py
+@@ -1,21 +1,40 @@
+ """Brokerage configuration on the existing Partner Programs boundary."""
+-from datetime import datetime, timezone
++from datetime import datetime, timedelta, timezone
+ 
+ from fastapi import HTTPException
+ 
+ FULTON_GRACE_ID = "partner_org_fulton_grace"
+-# Placeholder office-hours schedule. Python weekday numbers: Tuesday=1, Thursday=3.
++# Pete's office hours. Python weekday numbers: Monday=0, Wednesday=2.
+ OFFICE_HOURS = {
+-    "days_of_week": [1, 3], "start_local_time": "08:00",
+-    "duration_minutes": 75, "timezone": "America/Chicago",
++    "days_of_week": [0, 2], "start_local_time": "08:30",
++    "duration_minutes": 60, "timezone": "America/Chicago",
+ }
++OFFICE_HOURS_NAME = "Pete's Office Hours"
++FOCUS_ROOM_NAME = "Fulton Grace Focus"
++_DAY_NAMES = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"]
++
++
++def _clock(value):
++    return value.strftime("%I:%M").lstrip("0") if value.minute else value.strftime("%I").lstrip("0")
++
++
++def schedule_label(recurrence):
++    """Plain wording, e.g. "Mondays and Wednesdays, 8:30–9:30 AM Central"."""
++    start = datetime.strptime(recurrence["start_local_time"], "%H:%M")
++    end = start + timedelta(minutes=int(recurrence.get("duration_minutes") or 60))
++    if start.strftime("%p") == end.strftime("%p"):
++        times = f"{_clock(start)}–{_clock(end)} {end.strftime('%p')}"
++    else:
++        times = f"{_clock(start)} {start.strftime('%p')}–{_clock(end)} {end.strftime('%p')}"
++    days = [_DAY_NAMES[d] for d in sorted(recurrence.get("days_of_week") or [])]
++    if recurrence.get("kind") != "weekly" or not days:
++        return f"{times} Central"
++    named = days[0] if len(days) == 1 else ", ".join(days[:-1]) + " and " + days[-1]
++    return f"{named}, {times} Central"
+ 
+ 
+ def office_hours_label():
+-    days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+-    names = " and ".join(days[day] for day in OFFICE_HOURS["days_of_week"])
+-    hour = datetime.strptime(OFFICE_HOURS["start_local_time"], "%H:%M").strftime("%I:%M %p").lstrip("0")
+-    return f"Office hours: {names}, {hour} CT"
++    return "Office hours: " + schedule_label({"kind": "weekly", **OFFICE_HOURS})
+ 
+ 
+ async def bootstrap_fulton_grace(database):
+@@ -60,10 +79,10 @@ async def bootstrap_fulton_grace(database):
+         {"$set": {"recurrence": {
+             "kind": "weekly", **OFFICE_HOURS,
+             "first_date": "2026-11-23", "end_date": "2036-11-23",
+-        }}, "$setOnInsert": {
++        }, "name": OFFICE_HOURS_NAME,
++            "description": "Drop in with questions. Pete hosts on video."}, "$setOnInsert": {
+             "id": "fulton-grace-office-hours", "organization_id": org_id,
+-            "name": "Office Hours with Peter Moulton",
+-            "description": "Office hours for Fulton Grace agents.",
++            "fulton_room_kind": "office_hours",
+             "owner_user_id": owner_id, "status": "active", "privacy": "private",
+             "share_token": None, "invitees": [], "timed": True,
+             "created_at": now, "updated_at": now,
+@@ -74,8 +93,8 @@ async def bootstrap_fulton_grace(database):
+             {"$set": {"owner_user_id": owner_id}})
+     await database.live_room_catalogue.update_one(
+         {"key": "fulton-grace"},
+-        {"$setOnInsert": {
+-            "key": "fulton-grace", "name": "Fulton Grace Room",
++        {"$set": {"name": FOCUS_ROOM_NAME}, "$setOnInsert": {
++            "key": "fulton-grace",
+             "organization_id": org_id, "always_open": True,
+             "status": "active", "created_at": now,
+         }}, upsert=True)
+diff --git a/backend/tests/test_fulton_grace_partner.py b/backend/tests/test_fulton_grace_partner.py
+index 74ce9481..36c3be4d 100644
+--- a/backend/tests/test_fulton_grace_partner.py
++++ b/backend/tests/test_fulton_grace_partner.py
+@@ -93,7 +93,7 @@ def test_bootstrap_is_idempotent_and_hours_have_one_configuration(db, monkeypatc
+         assert org["logo_url"] == "/brands/custom-fg.png"
+         assert org["monthly_codes_enabled"] is False
+         assert org["access_mode"] == "verified_email_domain"
+-        assert org["office_hours_label"] == "Office hours: Tue and Thu, 9:00 AM CT"
++        assert org["office_hours_label"] == "Office hours: Mondays and Wednesdays, 9–10 AM Central"
+         room = await isolated.scheduled_rooms.find_one({"id": "fulton-grace-office-hours"})
+         assert room["recurrence"]["start_local_time"] == "09:00"
+         assert await isolated.partner_memberships.find_one({
+diff --git a/backend/tests/test_fulton_grace_rooms.py b/backend/tests/test_fulton_grace_rooms.py
+index c01cd8af..c419edb6 100644
+--- a/backend/tests/test_fulton_grace_rooms.py
++++ b/backend/tests/test_fulton_grace_rooms.py
+@@ -151,3 +151,70 @@ def test_private_room_does_not_leak_to_circle_board(monkeypatch):
+     assert asyncio.run(circle_layer.visible(circle, "leadership", session)) is False
+     assert asyncio.run(circle_layer.visible(circle, "owner", session)) is True
+     assert asyncio.run(circle_layer.visible(circle, "invited", session)) is True
++
++
++def test_team_room_is_visible_to_every_member_only(members):
++    created = call("POST", "fulton-grace/rooms", members["agent"],
++                   {"name": "Listing prep", "kind": "team",
++                    "invited_user_ids": [members["invited"]]})
++    assert created.status_code == 200, created.text
++    room = created.json()["room"]
++    assert room["fulton_room_kind"] == "team"
++    # Team rooms are open to the whole brokerage, so no invite list is stored.
++    assert room["invited_user_ids"] == []
++    for role in ("leader", "agent", "invited", "other"):
++        listed = call("GET", "fulton-grace/rooms", members[role], host=True).json()["rooms"]
++        match = [r for r in listed if r["id"] == room["id"]]
++        assert match and match[0]["kind"] == "team", role
++        assert match[0]["open_now"] is True
++        assert call("GET", f"scheduled-rooms/public/{room['id']}", members[role]).status_code == 200
++    for role in ("removed", "ordinary"):
++        assert call("GET", f"scheduled-rooms/public/{room['id']}", members[role]).status_code == 404
++        assert call("POST", "scheduled-rooms/join", members[role],
++                    {"scheduled_room_id": room["id"]}).status_code == 404
++    # The room type is fixed once created.
++    assert call("PUT", f"fulton-grace/rooms/{room['id']}", members["agent"],
++                {"name": "Listing prep", "kind": "private"}).status_code == 422
++
++
++def test_room_list_reports_schedule_wording_and_open_status(members):
++    payload = {**office_payload(), "start_date": "2030-12-02", "start_time": "08:30",
++               "duration_minutes": 60}
++    created = call("POST", "fulton-grace/rooms", members["leader"], payload)
++    assert created.status_code == 200, created.text
++    listed = call("GET", "fulton-grace/rooms", members["agent"], host=True).json()["rooms"]
++    room = next(r for r in listed if r["id"] == created.json()["room"]["id"])
++    assert room["schedule_label"] == "Mondays, 8:30–9:30 AM Central"
++    assert room["open_now"] is False
++    assert room["next_occurrences"]
++
++
++def test_managed_office_hours_match_petes_schedule():
++    from services.brokerage_programs import OFFICE_HOURS, OFFICE_HOURS_NAME, office_hours_label
++    assert OFFICE_HOURS == {"days_of_week": [0, 2], "start_local_time": "08:30",
++                            "duration_minutes": 60, "timezone": "America/Chicago"}
++    assert OFFICE_HOURS_NAME == "Pete's Office Hours"
++    assert office_hours_label() == "Office hours: Mondays and Wednesdays, 8:30–9:30 AM Central"
++
++
++def test_schedule_label_wording():
++    from services.brokerage_programs import schedule_label
++    assert schedule_label({"kind": "weekly", "days_of_week": [3], "start_local_time": "11:30",
++                           "duration_minutes": 90}) == "Thursdays, 11:30 AM–1 PM Central"
++    assert schedule_label({"kind": "once", "start_local_time": "13:00",
++                           "duration_minutes": 60}) == "1–2 PM Central"
++
++
++def test_group_list_on_fulton_grace_site_never_shows_other_groups(members, db):
++    uid = members["agent"]
++    db.partner_memberships.insert_one({
++        "organization_id": "group_space_sober-founders", "user_id": uid,
++        "status": "active", "role": "member",
++    })
++    try:
++        response = call("GET", "group-spaces", uid, host=True)
++        assert response.status_code == 200, response.text
++        assert {s["space_id"] for s in response.json()["spaces"]} <= {ORG}
++        assert response.json()["can_setup"] is False
++    finally:
++        db.partner_memberships.delete_many({"organization_id": "group_space_sober-founders", "user_id": uid})
+diff --git a/docs/fulton-grace.md b/docs/fulton-grace.md
+index 8074d3e5..67ce8a2d 100644
+--- a/docs/fulton-grace.md
++++ b/docs/fulton-grace.md
+@@ -42,17 +42,23 @@ The currently published Fulton Grace site is not changed by this work.
+ 
+ ### What members see
+ 
+-- **Fulton Grace Room** is the primary, organization-private Room. It is always
+-  available, without a booking, host or invitation. Today, Rooms and the signed-in
+-  program workspace offer **Join the Fulton Grace Room**.
++- **Fulton Grace Focus** is the one always-open Room, open 24 hours, members
++  only. No booking, host or invitation is needed. Rooms shows it first with a
++  single **Join now** button. Today and the program workspace offer
++  **Join Fulton Grace Focus**.
+ - It reuses the existing always-open LiveKit catalogue, 25-person capacity and
+   overflow instances. Instances are created when needed. The catalogue entry is
+   recorded idempotently at startup. Cameras and microphones start off. The
+   existing personal 75-minute focus and 15-minute recovery clock is unchanged.
+-- **Office hours** lists the existing Tuesday/Thursday session and additional
+-  sessions created by Leadership. Dates and times are displayed in
+-  `America/Chicago`, including the correct CST/CDT offset.
+-- **Private rooms** lists only Rooms the member created or was invited to.
++- **Office hours** shows **Pete's Office Hours: Mondays and Wednesdays,
++  8:30–9:30 AM Central**, plus any extra sessions Leadership adds. Each row
++  gives the schedule in plain words and the next time. **Join now** turns on
++  only while a session is open. Members join on video in the browser, with no
++  outside link.
++- **Your rooms** lists Private rooms the member created or was invited to,
++  and every Team room. **Create a room** first asks **Private or Team?**:
++  Private is the creator plus invited agents; Team is open to every active
++  Fulton Grace member. The type cannot be changed after creation.
+   Leadership does not get an exception to this rule. Private Room intentions
+   are not exposed to non-invitees through Circle boards or Circle notifications.
+   This does not change existing account-level Commitment reporting.
+@@ -169,7 +175,8 @@ No production deployment or production data update was performed.
+ ## Office Hours
+ 
+ `OFFICE_HOURS` in `backend/services/brokerage_programs.py` is the single
+-configuration for the placeholder schedule. Change its weekday numbers,
++configuration for the schedule: Mondays and Wednesdays, 8:30 AM Central, 60
++minutes, named "Pete's Office Hours" (agreed with Pete on 2026-11-25). Change its weekday numbers,
+ local start time and duration together when the actual schedule is agreed.
+ Startup refreshes this managed room and its public schedule label from that
+ configuration. It does not reset the organization's editable branding.
+diff --git a/frontend/src/components/FultonGraceRooms.jsx b/frontend/src/components/FultonGraceRooms.jsx
+index 6e405a97..2a41159d 100644
+--- a/frontend/src/components/FultonGraceRooms.jsx
++++ b/frontend/src/components/FultonGraceRooms.jsx
+@@ -1,95 +1,135 @@
+ import { useCallback, useEffect, useState } from "react";
+-import { DoorOpen, Pencil, Plus, X } from "lucide-react";
++import { DoorOpen, Lock, Pencil, Plus, Users, X } from "lucide-react";
+ import { useNavigate } from "react-router-dom";
+ import { useSprintRoom } from "@/contexts/SprintRoomContext";
+ 
+ const API = `${process.env.REACT_APP_BACKEND_URL || ""}/api/fulton-grace/rooms`;
+ const TZ = "America/Chicago";
++export const FOCUS_ROOM = { key: "fulton-grace", name: "Fulton Grace Focus", mode: "freeform" };
++
+ const today = () => {
+   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+   const p = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+   return `${p.year}-${p.month}-${p.day}`;
+ };
+ 
+-export function FultonGraceJoinButton({ className = "" }) {
++const primaryBtn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#043B87] px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#043B87] disabled:cursor-not-allowed disabled:opacity-50";
++const quietBtn = "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--border-light)] px-4 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--section-tint)] disabled:cursor-not-allowed disabled:text-[var(--text-secondary)] disabled:hover:bg-transparent";
++const card = "rounded-2xl border border-[var(--border-light)] bg-[var(--surface)] p-5 sm:p-6";
++
++function OpenPill({ children = "Open now" }) {
++  return <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E7F5EC] px-2.5 py-1 text-xs font-semibold text-[#17663A]">
++    <span className="h-1.5 w-1.5 rounded-full bg-[#1F8A4C]" aria-hidden="true" />{children}
++  </span>;
++}
++
++/** One click into the always-open Fulton Grace Focus room. */
++export function FultonGraceJoinButton({ className = "", label = "Join Fulton Grace Focus" }) {
+   const { openLiveRoom } = useSprintRoom();
+   const navigate = useNavigate();
+   const [state, setState] = useState("idle");
+   useEffect(() => {
+-    const token = localStorage.getItem("ultradia-token");
+-    if (!token) setState("logged-out");
+-    else setState("ready");
++    setState(localStorage.getItem("ultradia-token") ? "ready" : "logged-out");
+   }, []);
+   const join = () => {
+     if (state === "logged-out") {
+       navigate(`/auth?mode=login&redirect=${encodeURIComponent(window.location.pathname)}`);
+       return;
+     }
+-    openLiveRoom({ key: "fulton-grace", name: "Fulton Grace Room", mode: "freeform" });
++    openLiveRoom(FOCUS_ROOM);
+   };
+-  if (state === "idle") return <div className={`h-10 w-56 animate-pulse rounded-full bg-[var(--section-tint)] ${className}`} aria-label="Loading Fulton Grace room access" />;
+-  return <button type="button" onClick={join} data-testid="button-join-fulton-grace-room" className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-[#043B87] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#043B87] ${className}`}>
+-    <DoorOpen size={16} aria-hidden="true" /> Join the Fulton Grace Room
++  if (state === "idle") return <div className={`h-11 w-48 animate-pulse rounded-full bg-[var(--section-tint)] ${className}`} aria-label="Loading" />;
++  return <button type="button" onClick={join} data-testid="button-join-fulton-grace-room" className={`${primaryBtn} ${className}`}>
++    <DoorOpen size={16} aria-hidden="true" /> {label}
+   </button>;
+ }
+ 
+-const formatNext = (iso) => iso ? new Intl.DateTimeFormat(undefined, {
+-  timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+-}).format(new Date(iso)) : "No upcoming time";
++const formatWhen = (iso, withDay = true) => iso ? new Intl.DateTimeFormat(undefined, {
++  timeZone: TZ, ...(withDay ? { weekday: "long", month: "short", day: "numeric" } : {}), hour: "numeric", minute: "2-digit",
++}).format(new Date(iso)) : "";
+ const memberId = (member) => String(member.user_id);
++const KIND_LABEL = { private: "Private", team: "Team" };
++
++function RoomTypeChoice({ value, onChange }) {
++  const options = [
++    { kind: "private", Icon: Lock, title: "Private", detail: "Only you and the agents you invite." },
++    { kind: "team", Icon: Users, title: "Team", detail: "Any Fulton Grace agent can join." },
++  ];
++  return <fieldset>
++    <legend className="text-base font-semibold">Private or Team?</legend>
++    <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
++      {options.map(({ kind, Icon, title, detail }) => {
++        const selected = value === kind;
++        return <label key={kind} className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition-colors ${selected ? `border-[#043B87] bg-[#043B87]/5` : "border-[var(--border-light)] hover:border-[var(--text-secondary)]"}`}>
++          <input type="radio" name="fg-room-type" value={kind} checked={selected} onChange={() => onChange(kind)} className="sr-only" data-testid={`input-fg-room-type-${kind}`} />
++          <Icon size={20} className={selected ? `text-[#043B87]` : "text-[var(--text-secondary)]"} aria-hidden="true" />
++          <span><span className="block font-semibold">{title}</span><span className="mt-0.5 block text-sm text-[var(--text-secondary)]">{detail}</span></span>
++        </label>;
++      })}
++    </div>
++  </fieldset>;
++}
+ 
+ function RoomForm({ room, members, officeHoursOnly, busy, onCancel, onSubmit }) {
+   const editing = Boolean(room?.id);
+-  const [name, setName] = useState(room?.name || (officeHoursOnly ? "Fulton Grace Office Hours" : ""));
++  const officeHours = officeHoursOnly || room?.kind === "office_hours";
++  const [kind, setKind] = useState(officeHours ? "office_hours" : room?.kind || "");
++  const [name, setName] = useState(room?.name || (officeHours ? "Pete's Office Hours" : ""));
+   const [date, setDate] = useState(room?.recurrence?.first_date || today());
+-  const [time, setTime] = useState(room?.recurrence?.start_local_time || "10:00");
++  const [time, setTime] = useState(room?.recurrence?.start_local_time || (officeHours ? "08:30" : "10:00"));
+   const [weekly, setWeekly] = useState(room?.recurrence?.kind === "weekly");
+   const [scheduled, setScheduled] = useState(Boolean(room?.recurrence?.first_date && room?.recurrence?.start_local_time) && !room?.instant);
+-  const [duration, setDuration] = useState(Number(room?.recurrence?.duration_minutes) || 90);
++  const [duration, setDuration] = useState(Number(room?.recurrence?.duration_minutes) || (officeHours ? 60 : 90));
+   const [invitees, setInvitees] = useState((room?.invited_user_ids || []).map(String));
+-  const officeHours = officeHoursOnly || room?.kind === "office_hours";
+   const toggleInvite = (id) => setInvitees((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
+   const submit = (event) => {
+     event.preventDefault();
++    if (!kind) return;
+     onSubmit({
+       name: name.trim(),
+-      kind: officeHours ? "office_hours" : "private",
++      kind,
+       ...(officeHours || scheduled ? { start_date: date, start_time: time } : {}),
+       duration_minutes: officeHours ? Number(duration) : Number(room?.recurrence?.duration_minutes) || 90,
+       weekly,
+-      invited_user_ids: officeHours ? [] : invitees,
++      invited_user_ids: kind === "private" ? invitees : [],
+     });
+   };
+-  return <form onSubmit={submit} className="mt-4 rounded-xl border border-[var(--border-light)] bg-[var(--bg-primary)] p-4" data-testid="form-fg-room">
+-    <div className="mb-3 flex items-start justify-between gap-3">
+-      <div><h3 className="font-display font-semibold">{editing ? "Edit room" : officeHours ? "Schedule office hours" : "Create a private room"}</h3><p className="mt-1 text-xs text-[var(--text-secondary)]">{officeHours ? "Central time" : "90 minutes"}</p></div>
++  const title = editing ? "Edit room" : officeHours ? "Add an office hours session" : "Create a room";
++  const input = "mt-1 w-full rounded-lg border border-[var(--border-light)] bg-[var(--surface)] px-3 py-2.5 text-sm outline-none focus:border-[#043B87]";
++  return <form onSubmit={submit} className="mt-4 space-y-4 rounded-xl border border-[var(--border-light)] bg-[var(--bg-primary)] p-4 sm:p-5" data-testid="form-fg-room">
++    <div className="flex items-start justify-between gap-3">
++      <div><h3 className="font-display text-lg font-semibold">{title}</h3>{officeHours && <p className="mt-1 text-xs text-[var(--text-secondary)]">Times are Central.</p>}</div>
+       <button type="button" onClick={onCancel} aria-label="Close form" data-testid="button-close-fg-room-form" className="rounded-full p-1 text-[var(--text-secondary)] hover:bg-[var(--section-tint)]"><X size={18} /></button>
+     </div>
+-    <label className="block text-sm font-medium">Room name<input required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--border-light)] bg-[var(--surface)] px-3 py-2.5 text-sm outline-none focus:border-[#043B87]" data-testid="input-fg-room-name" /></label>
+-    {officeHours && <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+-      <label className="text-sm font-medium">Date<input required type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--border-light)] bg-[var(--surface)] px-3 py-2.5 text-sm" data-testid="input-fg-room-date" /></label>
+-      <label className="text-sm font-medium">Start time<input required type="time" value={time} onChange={(e) => setTime(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--border-light)] bg-[var(--surface)] px-3 py-2.5 text-sm" data-testid="input-fg-room-time" /></label>
+-      <label className="text-sm font-medium">Duration (minutes)<input required type="number" min="30" max="180" step="5" value={duration} onChange={(e) => setDuration(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--border-light)] bg-[var(--surface)] px-3 py-2.5 text-sm" data-testid="input-fg-room-duration" /></label>
+-    </div>}
+-    {!officeHours && <div className="mt-3">
+-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={scheduled} onChange={(e) => setScheduled(e.target.checked)} data-testid="input-fg-room-scheduled" /> Schedule this room</label>
+-      {scheduled ? <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+-        <label className="text-sm font-medium">Date<input required type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--border-light)] bg-[var(--surface)] px-3 py-2.5 text-sm" data-testid="input-fg-room-date" /></label>
+-        <label className="text-sm font-medium">Start time<input required type="time" value={time} onChange={(e) => setTime(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--border-light)] bg-[var(--surface)] px-3 py-2.5 text-sm" data-testid="input-fg-room-time" /></label>
+-      </div> : <p className="mt-1 text-xs text-[var(--text-secondary)]">Private rooms start as soon as they are created.</p>}
+-    </div>}
+-    <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={weekly} onChange={(e) => setWeekly(e.target.checked)} data-testid="input-fg-room-weekly" /> Repeat weekly</label>
+-    {!officeHours && members.length > 0 && <fieldset className="mt-4">
+-      <legend className="text-sm font-medium">Invite Fulton Grace members</legend>
+-      <div className="mt-2 max-h-36 space-y-2 overflow-y-auto">
+-        {members.map((member) => <label key={memberId(member)} className="flex items-center gap-2 text-sm">
+-          <input type="checkbox" checked={invitees.includes(memberId(member))} onChange={() => toggleInvite(memberId(member))} data-testid={`input-fg-invite-${memberId(member)}`} />
+-          {member.name || "Member"}
+-        </label>)}
+-      </div>
+-    </fieldset>}
+-    <div className="mt-4 flex flex-wrap gap-2">
+-      <button type="submit" disabled={busy || !name.trim()} className="min-h-10 rounded-full bg-[#043B87] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" data-testid="button-save-fg-room">{busy ? "Saving…" : editing ? "Save changes" : officeHours ? "Schedule office hours" : "Create room"}</button>
++    {!officeHours && (editing
++      ? <p className="text-sm text-[var(--text-secondary)]">{KIND_LABEL[kind] || "Private"} room</p>
++      : <RoomTypeChoice value={kind} onChange={setKind} />)}
++    {(officeHours || kind) && <>
++      <label className="block text-sm font-medium">Room name<input required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === "team" ? "e.g. Listing prep" : "e.g. Pipeline review"} className={input} data-testid="input-fg-room-name" /></label>
++      {officeHours ? <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
++        <label className="text-sm font-medium">Date<input required type="date" value={date} onChange={(e) => setDate(e.target.value)} className={input} data-testid="input-fg-room-date" /></label>
++        <label className="text-sm font-medium">Start time<input required type="time" value={time} onChange={(e) => setTime(e.target.value)} className={input} data-testid="input-fg-room-time" /></label>
++        <label className="text-sm font-medium">Minutes<input required type="number" min="30" max="180" step="5" value={duration} onChange={(e) => setDuration(e.target.value)} className={input} data-testid="input-fg-room-duration" /></label>
++      </div> : <div>
++        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={scheduled} onChange={(e) => setScheduled(e.target.checked)} data-testid="input-fg-room-scheduled" /> Schedule it for later</label>
++        {scheduled ? <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
++          <label className="text-sm font-medium">Date<input required type="date" value={date} onChange={(e) => setDate(e.target.value)} className={input} data-testid="input-fg-room-date" /></label>
++          <label className="text-sm font-medium">Start time (Central)<input required type="time" value={time} onChange={(e) => setTime(e.target.value)} className={input} data-testid="input-fg-room-time" /></label>
++        </div> : <p className="mt-1 text-xs text-[var(--text-secondary)]">Otherwise it opens right away.</p>}
++      </div>}
++      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={weekly} onChange={(e) => setWeekly(e.target.checked)} data-testid="input-fg-room-weekly" /> Repeat every week</label>
++      {kind === "private" && members.length > 0 && <fieldset>
++        <legend className="text-sm font-medium">Invite agents <span className="font-normal text-[var(--text-secondary)]">(optional)</span></legend>
++        <div className="mt-2 max-h-40 space-y-2 overflow-y-auto">
++          {members.map((member) => <label key={memberId(member)} className="flex items-center gap-2 text-sm">
++            <input type="checkbox" checked={invitees.includes(memberId(member))} onChange={() => toggleInvite(memberId(member))} data-testid={`input-fg-invite-${memberId(member)}`} />
++            {member.name || "Member"}
++          </label>)}
++        </div>
++      </fieldset>}
++    </>}
++    <div className="flex flex-wrap gap-2">
++      <button type="submit" disabled={busy || !kind || !name.trim()} className={primaryBtn} data-testid="button-save-fg-room">{busy ? "Saving…" : editing ? "Save changes" : officeHours ? "Add session" : "Create room"}</button>
+       <button type="button" onClick={onCancel} className="min-h-10 rounded-full px-4 py-2 text-sm font-medium text-[var(--text-secondary)]">Cancel</button>
+     </div>
+   </form>;
+@@ -106,7 +146,7 @@ export default function FultonGraceRooms({ forceRestricted = false, officeHoursO
+   const [pendingDelete, setPendingDelete] = useState(null);
+   const token = typeof window !== "undefined" ? localStorage.getItem("ultradia-token") : null;
+   const load = useCallback(async () => {
+-    if (!token) { setLoading(false); setError("Sign in to view Fulton Grace Rooms."); return; }
++    if (!token) { setLoading(false); setError("Sign in to see Fulton Grace rooms."); return; }
+     try {
+       const response = await fetch(API, { headers: { Authorization: `Bearer ${token}` } });
+       if (!response.ok) throw new Error(`Rooms could not be loaded (${response.status}).`);
+@@ -125,15 +165,15 @@ export default function FultonGraceRooms({ forceRestricted = false, officeHoursO
+   }, [load]);
+   useEffect(() => {
+     if (officeHoursOnly) return undefined;
+-    const openPrivateForm = () => setFormRoom(null);
++    const openCreateForm = () => setFormRoom(null);
+     try {
+       if (sessionStorage.getItem("upsprint-open-fg-private-room") === "true") {
+         sessionStorage.removeItem("upsprint-open-fg-private-room");
+-        openPrivateForm();
++        openCreateForm();
+       }
+-    } catch { /* Inline Rooms action remains available if storage is blocked. */ }
+-    window.addEventListener("upsprint:open-fg-private-room-form", openPrivateForm);
+-    return () => window.removeEventListener("upsprint:open-fg-private-room-form", openPrivateForm);
++    } catch { /* The inline Create a room action remains available. */ }
++    window.addEventListener("upsprint:open-fg-private-room-form", openCreateForm);
++    return () => window.removeEventListener("upsprint:open-fg-private-room-form", openCreateForm);
+   }, [officeHoursOnly]);
+   const mutate = async (method, id, payload) => {
+     setBusy(true); setError(""); setFeedback("");
+@@ -153,37 +193,96 @@ export default function FultonGraceRooms({ forceRestricted = false, officeHoursO
+     } catch (err) { setError(err.message || "Room could not be saved."); }
+     finally { setBusy(false); }
+   };
++
+   const canManage = Boolean(context?.can_manage);
+   const member = context?.is_member === true || canManage;
+-  const rooms = (context?.rooms || []).filter((room) => officeHoursOnly ? room.kind === "office_hours" : true);
+-  const officeHours = rooms.filter((room) => room.kind === "office_hours").sort((a, b) => Date.parse(a.next_occurrences?.[0] || 0) - Date.parse(b.next_occurrences?.[0] || 0));
+-  const privateRooms = rooms.filter((room) => room.kind === "private");
++  const rooms = context?.rooms || [];
++  const officeHours = rooms.filter((room) => room.kind === "office_hours")
++    .sort((a, b) => Date.parse(a.next_occurrences?.[0] || 0) - Date.parse(b.next_occurrences?.[0] || 0));
++  const ownRooms = rooms.filter((room) => room.kind === "private" || room.kind === "team");
+   const isOwner = (room) => String(room.owner_user_id) === String(user?.user_id || user?.id);
+   const canEdit = (room) => Boolean(room.can_edit) && isOwner(room) && (room.kind !== "office_hours" || canManage);
+   const openJoin = (room) => navigate(`/join/${room.id}`);
+-  const renderRows = (rows, kind) => rows.length ? <div className="divide-y divide-[var(--border-light)]">
+-    {rows.map((room) => <article key={room.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between" data-testid={`fg-room-${room.id}`}>
+-      <div className="min-w-0"><p className="font-semibold text-[var(--ink)]">{room.name}</p><p className="mt-1 text-sm text-[var(--text-secondary)]">{kind === "office_hours" ? formatNext(room.next_occurrences?.[0]) : room.instant ? "Open now" : formatNext(room.next_occurrences?.[0])}</p>{pendingDelete === room.id && <p className="mt-2 text-sm text-[var(--text-secondary)]">Cancel this room? <button type="button" onClick={() => { mutate("DELETE", room.id); setPendingDelete(null); }} className="font-semibold text-[var(--status-error)] underline underline-offset-2" data-testid={`button-confirm-cancel-fg-room-${room.id}`}>Confirm cancellation</button><button type="button" onClick={() => setPendingDelete(null)} className="ml-3 underline underline-offset-2" data-testid={`button-keep-fg-room-${room.id}`}>Keep room</button></p>}</div>
++
++  const ownerControls = (room) => canEdit(room) && <>
++    <button type="button" onClick={() => setFormRoom(room)} aria-label={`Edit ${room.name}`} className="rounded-full p-2 text-[var(--text-secondary)] hover:bg-[var(--section-tint)]" data-testid={`button-edit-fg-room-${room.id}`}><Pencil size={16} /></button>
++    <button type="button" onClick={() => setPendingDelete((id) => id === room.id ? null : room.id)} className="rounded-full px-2 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--section-tint)]" data-testid={`button-cancel-fg-room-${room.id}`}>Cancel</button>
++  </>;
++  const confirmDelete = (room) => pendingDelete === room.id && <p className="mt-2 text-sm text-[var(--text-secondary)]">Cancel this room? <button type="button" onClick={() => { mutate("DELETE", room.id); setPendingDelete(null); }} className="font-semibold text-[var(--status-error)] underline underline-offset-2" data-testid={`button-confirm-cancel-fg-room-${room.id}`}>Yes, cancel it</button><button type="button" onClick={() => setPendingDelete(null)} className="ml-3 underline underline-offset-2" data-testid={`button-keep-fg-room-${room.id}`}>Keep it</button></p>;
++
++  const officeHoursRow = (room) => {
++    const next = room.next_occurrences?.[0];
++    return <article key={room.id} className="flex flex-col gap-3 border-t border-[var(--border-light)] pt-4 first:border-t-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between" data-testid={`fg-room-${room.id}`}>
++      <div className="min-w-0">
++        <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-[var(--ink)]">{room.name}</p>{room.open_now && <OpenPill />}</div>
++        <p className="mt-1 text-sm text-[var(--ink)]" data-testid={`fg-room-schedule-${room.id}`}>{room.schedule_label || formatWhen(next)}</p>
++        <p className="mt-1 text-sm text-[var(--text-secondary)]">{room.open_now ? "Happening now. Click Join to hop on video." : next ? `Next: ${formatWhen(next)}. Click Join when it opens.` : "No upcoming sessions."}</p>
++        {confirmDelete(room)}
++      </div>
+       <div className="flex shrink-0 items-center gap-2">
+-        <button type="button" onClick={() => openJoin(room)} className="min-h-9 rounded-full border border-[var(--border-light)] px-4 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--section-tint)]" data-testid={`button-join-fg-scheduled-${room.id}`}>Join</button>
+-        {canEdit(room) && <><button type="button" onClick={() => setFormRoom(room)} aria-label={`Edit ${room.name}`} className="rounded-full p-2 text-[var(--text-secondary)] hover:bg-[var(--section-tint)]" data-testid={`button-edit-fg-room-${room.id}`}><Pencil size={16} /></button>
+-        <button type="button" onClick={() => setPendingDelete((id) => id === room.id ? null : room.id)} className="rounded-full px-2 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--section-tint)]" data-testid={`button-cancel-fg-room-${room.id}`}>Cancel</button></>}
++        <button type="button" onClick={() => openJoin(room)} disabled={!room.open_now} className={room.open_now ? primaryBtn : quietBtn} data-testid={`button-join-fg-scheduled-${room.id}`}>
++          {room.open_now ? "Join now" : next ? `Opens ${formatWhen(next).split(",")[0]}` : "Join"}
++        </button>
++        {ownerControls(room)}
+       </div>
+-    </article>)}
+-  </div> : <p className="py-4 text-sm text-[var(--text-secondary)]">{kind === "office_hours" ? "No office hours scheduled." : "No private rooms yet."}</p>;
++    </article>;
++  };
++
++  const ownRoomRow = (room) => {
++    const next = room.next_occurrences?.[0];
++    const status = room.open_now ? null : room.instant ? "Ended" : next ? `Next: ${formatWhen(next)}` : "No upcoming time";
++    return <article key={room.id} className="flex flex-col gap-3 border-t border-[var(--border-light)] py-4 first:border-t-0 sm:flex-row sm:items-center sm:justify-between" data-testid={`fg-room-${room.id}`}>
++      <div className="min-w-0">
++        <div className="flex flex-wrap items-center gap-2">
++          <p className="font-semibold text-[var(--ink)]">{room.name}</p>
++          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--section-tint)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">{room.kind === "team" ? <Users size={12} aria-hidden="true" /> : <Lock size={12} aria-hidden="true" />}{KIND_LABEL[room.kind]}</span>
++          {room.open_now && <OpenPill />}
++        </div>
++        {status && <p className="mt-1 text-sm text-[var(--text-secondary)]">{status}</p>}
++        {confirmDelete(room)}
++      </div>
++      <div className="flex shrink-0 items-center gap-2">
++        <button type="button" onClick={() => openJoin(room)} className={quietBtn} data-testid={`button-join-fg-scheduled-${room.id}`}>Join</button>
++        {ownerControls(room)}
++      </div>
++    </article>;
++  };
++
+   if (loading) return <section className={`space-y-4 ${className}`} data-testid="fg-rooms-loading"><div className="h-24 animate-pulse rounded-2xl bg-[var(--section-tint)]" /><div className="h-28 animate-pulse rounded-2xl bg-[var(--section-tint)]" /></section>;
+   if (!member && !forceRestricted) return null;
+-  return <section className={`space-y-7 ${className}`} data-testid="fulton-grace-rooms">
+-    {!officeHoursOnly && <div className="rounded-2xl border border-[var(--border-light)] bg-[var(--surface)] p-5 sm:p-6">
+-      <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.16em] text-[#043B87]">Fulton Grace</p><h2 className="mt-1 font-display text-2xl font-semibold">Rooms</h2><p className="mt-1 text-sm text-[var(--text-secondary)]">Join the always-open team room.</p></div><FultonGraceJoinButton /></div>
++  const form = formRoom !== undefined && <RoomForm room={formRoom} members={context?.members || []} officeHoursOnly={officeHoursOnly || formRoom?.kind === "office_hours"} busy={busy} onCancel={() => setFormRoom(undefined)} onSubmit={(payload) => mutate(formRoom?.id ? "PUT" : "POST", formRoom?.id, payload)} />;
++
++  const editingOfficeHours = officeHoursOnly || formRoom?.kind === "office_hours";
++  return <section className={`space-y-5 ${className}`} data-testid="fulton-grace-rooms">
++    {!officeHoursOnly && <div className={card} data-testid="fg-focus-room">
++      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
++        <div>
++          <div className="flex flex-wrap items-center gap-2"><h2 className="font-display text-2xl font-semibold">Fulton Grace Focus</h2><OpenPill>Open 24 hours</OpenPill></div>
++          <p className="mt-1 text-sm text-[var(--text-secondary)]">Work alongside other Fulton Grace agents. Drop in any time. Camera and mic start off.</p>
++        </div>
++        <FultonGraceJoinButton label="Join now" className="shrink-0" />
++      </div>
+     </div>}
+     {error && <div role="alert" className="rounded-xl border border-[var(--status-error)]/40 bg-[var(--status-error)]/5 p-3 text-sm text-[var(--status-error)]"><p>{error}</p><button type="button" onClick={load} className="mt-2 font-semibold underline underline-offset-2" data-testid="button-retry-fg-rooms">Try again</button></div>}
+     {feedback && <p role="status" className="text-sm text-[var(--text-secondary)]">{feedback}</p>}
+-    {forceRestricted && !member && !error && <p className="rounded-xl border border-[var(--border-light)] p-4 text-sm text-[var(--text-secondary)]">Fulton Grace membership is required to manage or join scheduled rooms.</p>}
++    {forceRestricted && !member && !error && <p className="rounded-xl border border-[var(--border-light)] p-4 text-sm text-[var(--text-secondary)]">Sign in with your @fultongrace.com email to see office hours and your rooms. Fulton Grace membership is required.</p>}
+     {(!forceRestricted || member) && <>
+-      <div><div className="mb-1 flex items-center justify-between gap-3"><h3 className="font-display text-xl font-semibold">Office hours</h3>{canManage && <button type="button" onClick={() => setFormRoom({ kind: "office_hours" })} className="text-sm font-semibold text-[#043B87] underline underline-offset-4" data-testid="button-add-fg-office-hours">Schedule</button>}</div>{renderRows(officeHours, "office_hours")}</div>
+-      {!officeHoursOnly && <div><div className="mb-1 flex items-center justify-between gap-3"><h3 className="font-display text-xl font-semibold">Private rooms</h3><button type="button" onClick={() => setFormRoom(null)} className="inline-flex items-center gap-1 text-sm font-semibold text-[#043B87] underline underline-offset-4" data-testid="button-create-fg-private"><Plus size={15} /> Create a room</button></div>{renderRows(privateRooms, "private")}</div>}
+-      {formRoom !== undefined && <RoomForm room={formRoom} members={context?.members || []} officeHoursOnly={officeHoursOnly} busy={busy} onCancel={() => setFormRoom(undefined)} onSubmit={(payload) => mutate(formRoom?.id ? "PUT" : "POST", formRoom?.id, payload)} />}
++      <div className={card} data-testid="fg-office-hours">
++        <div className="mb-4 flex items-center justify-between gap-3">
++          <h2 className="font-display text-xl font-semibold">Office hours</h2>
++          {canManage && <button type="button" onClick={() => setFormRoom({ kind: "office_hours" })} className="text-sm font-semibold text-[#043B87] underline underline-offset-4" data-testid="button-add-fg-office-hours">Add a session</button>}
++        </div>
++        {officeHours.length ? <div className="space-y-4">{officeHours.map(officeHoursRow)}</div> : <p className="text-sm text-[var(--text-secondary)]">No office hours scheduled.</p>}
++        {editingOfficeHours && form}
++      </div>
++      {!officeHoursOnly && <div className={card} data-testid="fg-your-rooms">
++        <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
++          <div><h2 className="font-display text-xl font-semibold">Your rooms</h2><p className="mt-1 text-sm text-[var(--text-secondary)]">Rooms you made or were invited to, plus Team rooms.</p></div>
++          <button type="button" onClick={() => setFormRoom(null)} className={primaryBtn} data-testid="button-create-fg-private"><Plus size={16} aria-hidden="true" /> Create a room</button>
++        </div>
++        {!editingOfficeHours && form}
++        {ownRooms.length ? <div className="mt-2">{ownRooms.map(ownRoomRow)}</div> : formRoom === undefined && <p className="mt-3 text-sm text-[var(--text-secondary)]">No rooms yet. Make a Private room for you and invited agents, or a Team room anyone at Fulton Grace can join.</p>}
++      </div>}
+     </>}
+   </section>;
+ }
+diff --git a/frontend/src/components/FultonGraceRooms.test.jsx b/frontend/src/components/FultonGraceRooms.test.jsx
+index d9ae6ae1..51088fcb 100644
+--- a/frontend/src/components/FultonGraceRooms.test.jsx
++++ b/frontend/src/components/FultonGraceRooms.test.jsx
+@@ -59,6 +59,7 @@ test("private room creation sends member IDs and no public invite details", asyn
+     }));
+   const { host, root } = await mount(fetchMock);
+   await act(async () => host.querySelector('[data-testid="button-create-fg-private"]').click());
++  await act(async () => host.querySelector('[data-testid="input-fg-room-type-private"]').click());
+   await setInputValue(host, "input-fg-room-name", "Weekly pipeline");
+   await act(async () => {
+     host.querySelector('[data-testid="input-fg-invite-27"]').click();
+@@ -85,6 +86,7 @@ test("private rooms can be scheduled and send date, time, and weekly recurrence"
+     .mockResolvedValueOnce(response(context));
+   const { host, root } = await mount(fetchMock);
+   await act(async () => host.querySelector('[data-testid="button-create-fg-private"]').click());
++  await act(async () => host.querySelector('[data-testid="input-fg-room-type-private"]').click());
+   await act(async () => host.querySelector('[data-testid="input-fg-room-scheduled"]').click());
+   await setInputValue(host, "input-fg-room-name", "Thursday follow-up");
+   await setInputValue(host, "input-fg-room-date", "2027-04-08");
+@@ -151,9 +153,51 @@ test("Fulton Grace join action opens only the named always-open room", async ()
+   await act(async () => host.querySelector('[data-testid="button-join-fulton-grace-room"]').click());
+   expect(mockOpenLiveRoom).toHaveBeenCalledWith({
+     key: "fulton-grace",
+-    name: "Fulton Grace Room",
++    name: "Fulton Grace Focus",
+     mode: "freeform",
+   });
+   await act(async () => root.unmount());
+   mockOpenLiveRoom.mockReset();
+ });
++
++test("creating a room asks Private or Team first and a Team room sends no invite list", async () => {
++  const context = { restricted: true, is_member: true, can_manage: false, rooms: [], members: [{ user_id: 27, name: "Riley Agent" }] };
++  const fetchMock = jest.fn()
++    .mockResolvedValueOnce(response(context))
++    .mockResolvedValueOnce(response({}))
++    .mockResolvedValueOnce(response(context));
++  const { host, root } = await mount(fetchMock);
++  await act(async () => host.querySelector('[data-testid="button-create-fg-private"]').click());
++  expect(host.textContent).toContain("Private or Team?");
++  expect(host.querySelector('[data-testid="input-fg-room-name"]')).toBeNull();
++  expect(host.querySelector('[data-testid="button-save-fg-room"]').disabled).toBe(true);
++  await act(async () => host.querySelector('[data-testid="input-fg-room-type-team"]').click());
++  expect(host.querySelector('[data-testid="input-fg-invite-27"]')).toBeNull();
++  await setInputValue(host, "input-fg-room-name", "Listing prep");
++  await act(async () => host.querySelector('[data-testid="form-fg-room"]').dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
++  const post = fetchMock.mock.calls.find(([, options]) => options?.method === "POST");
++  expect(JSON.parse(post[1].body)).toEqual({
++    name: "Listing prep", kind: "team", duration_minutes: 90, weekly: false, invited_user_ids: [],
++  });
++  await act(async () => root.unmount());
++});
++
++test("office hours show plain times and can only be joined while open", async () => {
++  const hours = (id, openNow) => ({
++    id, name: "Pete's Office Hours", kind: "office_hours", owner_user_id: "leader", instant: false,
++    schedule_label: "Mondays and Wednesdays, 8:30–9:30 AM Central", open_now: openNow,
++    recurrence: { kind: "weekly", days_of_week: [0, 2], start_local_time: "08:30", duration_minutes: 60, first_date: "2026-11-23", timezone: "America/Chicago" },
++    next_occurrences: ["2026-11-30T14:30:00Z"], invited_user_ids: [],
++  });
++  const context = { restricted: true, is_member: true, can_manage: false, members: [],
++    rooms: [hours("closed", false), { ...hours("open", true), id: "open" },
++      { id: "team-1", name: "Listing prep", kind: "team", owner_user_id: "agent-2", instant: true, open_now: true, next_occurrences: [] }] };
++  const { host, root } = await mount(jest.fn().mockResolvedValue(response(context)));
++  expect(host.querySelector('[data-testid="fg-focus-room"]').textContent).toContain("Open 24 hours");
++  expect(host.querySelector('[data-testid="fg-room-schedule-closed"]').textContent).toBe("Mondays and Wednesdays, 8:30–9:30 AM Central");
++  expect(host.querySelector('[data-testid="button-join-fg-scheduled-closed"]').disabled).toBe(true);
++  expect(host.querySelector('[data-testid="button-join-fg-scheduled-open"]').disabled).toBe(false);
++  expect(host.querySelector('[data-testid="button-join-fg-scheduled-open"]').textContent).toBe("Join now");
++  expect(host.querySelector('[data-testid="fg-your-rooms"]').textContent).toContain("Team");
++  await act(async () => root.unmount());
++});
+diff --git a/frontend/src/components/dashboard/Header.jsx b/frontend/src/components/dashboard/Header.jsx
+index 8fca62d0..831f947a 100644
+--- a/frontend/src/components/dashboard/Header.jsx
++++ b/frontend/src/components/dashboard/Header.jsx
+@@ -7,6 +7,7 @@ import TrialPill from '../TrialPill';
+ import useMemberMessageUnread from '@/hooks/useMemberMessageUnread';
+ import { requestSprintGuide } from '@/utils/requestSprintGuide';
+ import { shouldShowTrialPrompts } from '@/pages/partnerProgramUtils';
++import { isFultonGraceHost } from '@/lib/fultonGraceHost';
+ 
+ export const TAB_LABELS = Object.freeze({
+   Focus: 'Today', Commitments: 'Commitments', Dashboard: 'Progress',
+@@ -31,6 +32,7 @@ export default function Header({
+   const oneDayExperience = activeTab === 'OneDay Community'
+     || location.pathname.startsWith('/oneday')
+     || window.location.hostname === 'oneday.upsprint.io';
++  const fultonGraceSite = isFultonGraceHost();
+   const brokerageBrand = !oneDayExperience && activePartnerOrg?.program_style === 'brokerage' ? activePartnerOrg : null;
+   const brokerageColor = /^#[0-9a-f]{6}$/i.test(brokerageBrand?.primary_color || '')
+     ? brokerageBrand.primary_color : '#043B87';
+@@ -132,15 +134,15 @@ export default function Header({
+           <PopupCloseButton onClose={() => setMenu(false)} label="Close account menu" />
+         </div>
+         {OVERFLOW_TAB_KEYS.map(accountItem)}
+-        <button className="block w-full rounded-xl px-4 py-3 text-left text-sm hover:bg-[var(--section-tint)]"
+-          onClick={() => { setMenu(false); navigateRoute('/group-spaces'); }}>Your organization’s Rooms</button>
++        {!fultonGraceSite && <button className="block w-full rounded-xl px-4 py-3 text-left text-sm hover:bg-[var(--section-tint)]"
++          onClick={() => { setMenu(false); navigateRoute('/group-spaces'); }}>Your organization’s Rooms</button>}
+         <button className="block w-full px-4 py-3 text-left text-sm" onClick={() => setIsDarkMode(!isDarkMode)} aria-pressed={isDarkMode}>Dark Mode</button>
+         {!oneDayExperience && user?.is_admin && accountItem('Admin')}
+         {brokerageBrand?.slug && (
+           <button type="button" data-testid="menu-active-partner-program"
+             onClick={() => { setMenu(false); navigateRoute(`/program/${brokerageBrand.slug}`); }}
+             className="block w-full rounded-xl px-4 py-3 text-left text-sm hover:bg-[var(--section-tint)]">
+-            {brokerageBrand.name} program
++            {brokerageBrand.name} program & Leadership
+           </button>
+         )}
+         {onOpenFeedback && (
+diff --git a/frontend/src/components/focus/Stage1Today.jsx b/frontend/src/components/focus/Stage1Today.jsx
+index c361754c..25fdefb6 100644
+--- a/frontend/src/components/focus/Stage1Today.jsx
++++ b/frontend/src/components/focus/Stage1Today.jsx
+@@ -551,7 +551,7 @@ export function Stage1Today({
+       markDailyEntrySeen(userId, dailyDay);
+       setDailyEntryOpen(false);
+       const target = dailyRoomTarget
+-        ? { key: dailyRoomTarget, name: dailyRoomTarget === 'fulton-grace' ? 'Fulton Grace Room' : dailyRoomTarget === 'sober-founders' ? 'Sober Founders' : 'OneDay Lounge', mode: 'freeform' }
++        ? { key: dailyRoomTarget, name: dailyRoomTarget === 'fulton-grace' ? 'Fulton Grace Focus' : dailyRoomTarget === 'sober-founders' ? 'Sober Founders' : 'OneDay Lounge', mode: 'freeform' }
+         : null;
+       if (target && onOpenDailyRoom) onOpenDailyRoom(target);
+       else navigate(target ? `/coworking?room=${encodeURIComponent(target.key)}` : '/coworking');
+@@ -760,7 +760,7 @@ export function Stage1Today({
+                   data-testid="daily-entry-submit"
+                   className="min-h-12 rounded-full bg-app-action px-6 py-3 text-sm font-semibold text-[var(--app-on-action)] transition-colors hover:bg-app-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-action disabled:cursor-not-allowed disabled:opacity-50"
+                 >
+-                  {starting ? 'Saving your plan…' : dailyRoomTarget === 'fulton-grace' ? 'Join Fulton Grace Room' : dailyRoomTarget === 'sober-founders' ? 'Join Sober Founders Room' : dailyRoomTarget === 'oneday-lounge' ? 'Join OneDay Room' : 'Join a Room'}
++                  {starting ? 'Saving your plan…' : dailyRoomTarget === 'fulton-grace' ? 'Join Fulton Grace Focus' : dailyRoomTarget === 'sober-founders' ? 'Join Sober Founders Room' : dailyRoomTarget === 'oneday-lounge' ? 'Join OneDay Room' : 'Join a Room'}
+                 </button>
+                 <button
+                   type="button"
+diff --git a/frontend/src/pages/PartnerProgramPage.jsx b/frontend/src/pages/PartnerProgramPage.jsx
+index 52a4b32e..11841fb7 100644
+--- a/frontend/src/pages/PartnerProgramPage.jsx
++++ b/frontend/src/pages/PartnerProgramPage.jsx
+@@ -33,7 +33,7 @@ function PublicView({ org, goAuth, user }) {
+   const officeHours = String(org.office_hours_label || "").trim();
+   const officeHoursText = officeHours
+     ? (/^office hours:/i.test(officeHours) ? officeHours : `Office hours: ${officeHours}`)
+-    : "Office hours: Tue and Thu, 8:00 AM CT";
++    : "Office hours: Mondays and Wednesdays, 8:30–9:30 AM Central";
+   return <div className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
+       <Panel className="relative overflow-hidden">
+       <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[var(--accent-dim)] blur-3xl" />
+diff --git a/frontend/tests/authenticated/daily-entry-real-flow.cjs b/frontend/tests/authenticated/daily-entry-real-flow.cjs
+index a625ec49..77605a4b 100644
+--- a/frontend/tests/authenticated/daily-entry-real-flow.cjs
++++ b/frontend/tests/authenticated/daily-entry-real-flow.cjs
+@@ -90,7 +90,7 @@ const { execFileSync } = require("node:child_process");
+       await expect(popup).toHaveCount(0);
+       if (config.fulton) {
+         await expect(page.getByTestId("sprint-room-modal")).toBeVisible({ timeout: 30000 });
+-        await expect(page.getByTestId("sprint-room-modal")).toContainText("Fulton Grace Room");
++        await expect(page.getByTestId("sprint-room-modal")).toContainText("Fulton Grace Focus");
+         await expect(page.getByTestId("sprint-room-modal")).not.toContainText("Open Focus");
+         await page.getByTestId("sprint-room-cancel-btn").click();
+       } else {
+diff --git a/frontend/tests/authenticated/fulton-grace-real-flow.cjs b/frontend/tests/authenticated/fulton-grace-real-flow.cjs
+index f6b3b9db..4eed82d8 100644
+--- a/frontend/tests/authenticated/fulton-grace-real-flow.cjs
++++ b/frontend/tests/authenticated/fulton-grace-real-flow.cjs
+@@ -61,7 +61,7 @@ const { execFileSync } = require("node:child_process");
+       page.on("pageerror", error => errors.push(error.message));
+       await page.goto(origin + (config.hostMode ? "/?host=fultongrace" : "/fulton-grace"));
+       await expect(page.getByRole("heading", { name: "Make room for the work that grows your business." })).toBeVisible({ timeout: 60000 });
+-      await expect(page.getByText("Office hours: Tue and Thu, 8:00 AM CT")).toBeVisible();
++      await expect(page.getByText("Office hours: Mondays and Wednesdays, 8:30–9:30 AM Central")).toBeVisible();
+       await expect(page.getByRole("img", { name: /Fulton Grace/ }).first()).toBeVisible();
+       if (config.hostMode) {
+         // Public pages use the partner marketing title; the signed-in timer
+@@ -117,7 +117,8 @@ const { execFileSync } = require("node:child_process");
+       const fgRooms = page.getByTestId("fulton-grace-rooms");
+       await expect(fgRooms).toBeVisible({ timeout: 30000 });
+       await expect(fgRooms.getByRole("heading", { name: "Office hours", exact: true })).toBeVisible();
+-      await expect(fgRooms.getByRole("heading", { name: "Private rooms", exact: true })).toBeVisible();
++      await expect(fgRooms.getByTestId("fg-focus-room")).toContainText("Open 24 hours");
++      await expect(fgRooms.getByRole("heading", { name: "Your rooms", exact: true })).toBeVisible();
+       await expect(fgRooms.getByTestId("button-create-fg-private")).toBeVisible();
+       if (config.hostMode) {
+         await expect(page.getByTestId("rooms-circles")).toHaveCount(0);
+@@ -132,6 +133,7 @@ const { execFileSync } = require("node:child_process");
+       await expect(fgRooms.getByTestId("form-fg-room")).toBeVisible();
+       const privateName = `FG private room ${width} ${Date.now()}`;
+       await fgRooms.getByTestId("button-create-fg-private").click();
++      await fgRooms.getByTestId("input-fg-room-type-private").check({ force: true });
+       await fgRooms.getByTestId("input-fg-room-name").fill(privateName);
+       const roomCreated = page.waitForResponse(response =>
+         response.url().includes("/api/fulton-grace/rooms") && response.request().method() === "POST");

@@ -1,0 +1,93 @@
+@import url('https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap');
+
+.kinetic-wrapper {
+  --k-bg: #050505;
+  --k-text: #FAFAFA;
+  --k-accent: #E1FF01; /* Electric Kinetic Yellow */
+  --k-accent-hover: #b8d000;
+  --k-surface: #121212;
+  --k-surface-hover: #1A1A1A;
+  --k-border: #262626;
+
+  background-color: var(--k-bg);
+  color: var(--k-text);
+  font-family: 'Space Grotesk', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.kinetic-wrapper h1, 
+.kinetic-wrapper h2, 
+.kinetic-wrapper h3, 
+.kinetic-wrapper .font-display {
+  font-family: 'Clash Display', sans-serif;
+  text-transform: uppercase;
+}
+
+/* Utilities */
+.k-text-accent { color: var(--k-accent); }
+.k-bg-accent { background-color: var(--k-accent); color: var(--k-bg); }
+.k-bg-accent:hover { background-color: var(--k-accent-hover); }
+.k-border-accent { border-color: var(--k-accent); }
+.k-bg-surface { background-color: var(--k-surface); }
+.k-border-subtle { border-color: var(--k-border); }
+
+/* Marquee */
+.k-marquee-container {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+  display: flex;
+}
+.k-marquee-content {
+  display: flex;
+  animation: k-marquee 20s linear infinite;
+}
+@keyframes k-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Motion Elements */
+.k-hover-lift {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.k-hover-lift:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 10px 40px -10px rgba(225, 255, 1, 0.15);
+}
+
+.k-pulse-border {
+  position: relative;
+}
+.k-pulse-border::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(90deg, var(--k-accent), transparent, var(--k-accent));
+  background-size: 200% 100%;
+  z-index: -1;
+  animation: k-border-flow 3s linear infinite;
+  border-radius: inherit;
+  opacity: 0.5;
+}
+@keyframes k-border-flow {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.k-fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+  animation: k-fade-up-anim 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes k-fade-up-anim {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }

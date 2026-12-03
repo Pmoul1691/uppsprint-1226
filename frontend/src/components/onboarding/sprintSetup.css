@@ -1,0 +1,15 @@
+/* The global launcher duplicates this screen and covers Continue on phones.
+   Match the mounted setup screen so cleanup follows navigation automatically. */
+body:has(.sprint-setup-screen) .global-sprint-launcher {
+  display: none;
+}
+
+/* Today already has a primary launch action. Other destinations keep the
+   launcher, while active work below hides it to protect focus. */
+body:has([data-testid="today-start-sprint"]) .global-sprint-launcher {
+  display: none;
+}
+
+body:has(.active-sprint-workspace) .global-sprint-launcher {
+  display: none;
+}

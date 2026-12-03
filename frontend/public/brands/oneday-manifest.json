@@ -1,0 +1,29 @@
+{
+  "id": "/",
+  "name": "UpSprint for OneDay",
+  "short_name": "OneDay",
+  "description": "Your OneDay focus workspace.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#AE4F56",
+  "icons": [
+    {
+      "src": "/brands/oneday-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/brands/oneday-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/brands/oneday-app-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

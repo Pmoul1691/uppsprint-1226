@@ -1,0 +1,61 @@
+.proof-hero { background: radial-gradient(circle at 78% 38%, rgb(220 233 235 / .9), transparent 35%), var(--bg-primary); }
+.proof-kicker { font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--text-secondary); }
+.proof-hero h1 { max-width: 680px; font-size: clamp(3.3rem, 7vw, 6.6rem); line-height: .9; letter-spacing: -.06em; }
+.proof-hero h1 em { color: var(--accent); font-style: normal; }
+.section-title { font-size: clamp(2.7rem, 5vw, 5.2rem); line-height: .95; letter-spacing: -.055em; }
+.hero-proof-wrap { position: relative; }
+.hero-note { display: inline-flex; position: absolute; z-index: 2; top: -17px; left: 9%; align-items: center; gap: 8px; border: 1px solid var(--border-light); border-radius: 999px; background: var(--surface); padding: 9px 14px; box-shadow: var(--shadow-sm); font-size: 11px; font-weight: 600; }
+.product-frame { overflow: hidden; border: 1px solid #24323a; border-radius: 24px; background: #f8fbfb; box-shadow: 0 24px 60px -25px rgb(36 50 58 / .4); }
+.product-bar { display: flex; align-items: center; justify-content: space-between; background: #27383f; padding: 10px 15px; color: #dce9eb; font: 10px "Geist Mono", monospace; }
+.window-dot { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; }
+.product-url { opacity: .6; }
+.product-live { color: #a8c5c3; }
+.product-body { display: grid; min-height: 420px; grid-template-columns: 145px 1fr; }
+.product-sidebar { display: flex; flex-direction: column; background: #e8f0ef; padding: 22px 14px 14px; font-size: 12px; }
+.sidebar-label { margin: 0 0 9px; color: #809298; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.sidebar-link { display: flex; justify-content: space-between; border-radius: 8px; padding: 9px; color: #53666d; text-align: left; }
+.sidebar-link.active { background: #f8fbfb; color: #24323a; font-weight: 700; box-shadow: 0 2px 8px rgb(36 50 58 / .06); }
+.sidebar-link span { color: #809298; font-size: 10px; }
+.product-main { padding: 28px; }
+.product-main h2 { margin-top: 5px; font-size: 27px; font-weight: 600; letter-spacing: -.05em; }
+.avatar { display: grid; height: 34px; width: 34px; place-items: center; border-radius: 50%; background: #c15e5f; color: white; font-size: 10px; font-weight: 700; }
+.commitment-panel { margin-top: 28px; border-radius: 17px; background: linear-gradient(135deg, #c15e5f, #98484e); padding: 23px; color: #f8fbfb; }
+.commitment-panel h3 { margin-top: 13px; font-size: 25px; font-weight: 600; letter-spacing: -.04em; }
+.commitment-panel p:not(.proof-kicker) { margin-top: 7px; color: rgb(248 251 251 / .75); font-size: 12px; }
+.mini-proof { display: flex; align-items: center; gap: 8px; border: 1px solid #c4d6d9; border-radius: 11px; padding: 11px; color: #53666d; font-size: 11px; }
+.mini-proof svg { color: #6f9698; }
+.score { color: #6f9698; font-size: 26px; font-weight: 700; }
+.score span { font-size: 11px; font-weight: 500; }
+.result-list { margin-top: 29px; border-top: 1px solid #c4d6d9; }
+.result-list > div { display: grid; grid-template-columns: 105px 1fr auto; align-items: center; gap: 8px; border-bottom: 1px solid #c4d6d9; padding: 15px 0; font-size: 11px; }
+.result-time { color: #809298; font: 10px "Geist Mono", monospace; }
+.result-done { color: #6f9698; font-size: 10px; }
+.hero-caption { display: flex; justify-content: space-between; padding: 11px 7px 0; color: var(--text-secondary); font: 10px "Geist Mono", monospace; text-transform: uppercase; letter-spacing: .1em; }
+.proof-card { min-height: 250px; border: 1px solid var(--border-light); border-radius: 22px; background: var(--surface); padding: 27px; box-shadow: var(--shadow-sm); }
+.proof-card-coral { border-top: 3px solid var(--accent); }
+.proof-card-teal { border-top: 3px solid var(--warm-complete); }
+.proof-card h3 { margin-top: 7px; font-size: 25px; letter-spacing: -.04em; }
+.proof-check { display: grid; height: 31px; width: 31px; place-items: center; border-radius: 50%; background: #e2eeee; color: #6f9698; }
+.quote-strip { border-left: 2px solid var(--border-light); padding: 9px 16px; }
+.quote-strip svg { color: var(--accent); }
+.quote-strip p { margin-top: 12px; font-size: 14px; line-height: 1.45; }
+.quote-strip small { display: block; margin-top: 9px; color: var(--text-secondary); font-size: 11px; }
+.rhythm-rail { border-left: 1px solid var(--border-light); padding-left: 28px; }
+.rhythm-step { position: relative; display: grid; grid-template-columns: 45px 1fr; gap: 15px; padding: 0 0 37px; }
+.rhythm-step:last-child { padding-bottom: 0; }
+.rhythm-step > span { display: grid; height: 34px; width: 34px; place-items: center; margin-left: -46px; border: 1px solid var(--accent); border-radius: 50%; background: var(--bg-primary); color: var(--accent); font: 10px "Geist Mono", monospace; }
+.rhythm-step b { font-size: 22px; letter-spacing: -.03em; }
+.rhythm-step p { max-width: 370px; margin-top: 6px; color: var(--text-secondary); font-size: 15px; line-height: 1.55; }
+.room-person { display: flex; align-items: center; gap: 11px; border: 1px solid rgb(220 233 235 / .17); border-radius: 13px; padding: 13px; }
+.room-avatar { display: grid; height: 33px; width: 33px; flex-shrink: 0; place-items: center; border-radius: 50%; color: white; font-size: 10px; font-weight: 700; }
+.room-person b, .room-person small { display: block; }
+.room-person b { font-size: 11px; }
+.room-person small { margin-top: 4px; color: #a8c5c3; font-size: 10px; }
+@media (max-width: 639px) {
+  .product-body { grid-template-columns: 1fr; }
+  .product-sidebar { display: none; }
+  .product-main { padding: 20px; }
+  .hero-note { left: 3%; font-size: 10px; }
+  .result-list > div { grid-template-columns: 1fr auto; }
+  .result-time { grid-column: 1 / -1; }
+}

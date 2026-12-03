@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circle Invitation - UpSprint.io</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #0F0F0F;
+            margin: 0;
+            padding: 0;
+            background-color: #FAFAFA;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #FFFFFF;
+        }
+        .header {
+            background-color: #0F0F0F;
+            padding: 30px;
+            text-align: center;
+        }
+        .header img {
+            width: 60px;
+            height: 60px;
+        }
+        .header h1 {
+            color: #FFFFFF;
+            font-size: 28px;
+            font-weight: 600;
+            margin: 15px 0 0 0;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+        .header-tagline {
+            color: #C5A059;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 8px;
+        }
+        .content {
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .invite-icon {
+            width: 80px;
+            height: 80px;
+            background-color: #DC143C;
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .invite-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: white;
+        }
+        .invite-text {
+            font-size: 20px;
+            color: #0F0F0F;
+            margin-bottom: 15px;
+        }
+        .circle-name {
+            color: #DC143C;
+            font-weight: 600;
+        }
+        .inviter {
+            color: #6B7280;
+            margin-bottom: 30px;
+        }
+        .info-box {
+            background-color: #FAFAFA;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+            text-align: left;
+            border-left: 4px solid #DC143C;
+        }
+        .info-box p {
+            color: #6B7280;
+            margin: 0;
+            font-size: 14px;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: #DC143C;
+            color: #FFFFFF;
+            padding: 16px 36px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin: 20px 0;
+        }
+        .secondary-text {
+            color: #9CA3AF;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+        .footer {
+            background-color: #0F0F0F;
+            color: #9CA3AF;
+            padding: 25px 30px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .footer a {
+            color: #C5A059;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 style="color:#C15E5F;">UpSprint.io</h1>
+            <div class="header-tagline">Collaborative Accountability</div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <div class="invite-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17 20H7C5.89543 20 5 19.1046 5 18V17C5 14.2386 7.23858 12 10 12H14C16.7614 12 19 14.2386 19 17V18C19 19.1046 18.1046 20 17 20Z" fill="white"/>
+                    <circle cx="12" cy="7" r="4" fill="white"/>
+                </svg>
+            </div>
+
+            <p class="invite-text">
+                You've been invited to join<br>
+                <span class="circle-name">{{ circle_name }}</span>
+            </p>
+
+            <p class="inviter">
+                {{ inviter_name }} thinks you'd be a great addition to this accountability circle.
+            </p>
+
+            <div class="info-box">
+                <p>
+                    <strong>What is a Circle?</strong><br>
+                    Circles are accountability groups where members share their daily sprints, 
+                    post outcomes, and support each other's execution. No one builds alone.
+                </p>
+            </div>
+
+            <a href="{{ invite_link }}" class="cta-button">Accept Invitation</a>
+
+            <p class="secondary-text">
+                This invitation will expire in 7 days.<br>
+                If you don't want to join, simply ignore this email.
+            </p>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>&copy; 2026 UpSprint.io.</p>
+        </div>
+    </div>
+</body>
+</html>

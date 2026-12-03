@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprint Reminder - UpSprint.io</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #0F0F0F;
+            margin: 0;
+            padding: 0;
+            background-color: #FAFAFA;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #FFFFFF;
+        }
+        .header {
+            background-color: #DC143C;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            color: #FFFFFF;
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+        .header p {
+            color: rgba(255,255,255,0.8);
+            margin: 10px 0 0 0;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .greeting {
+            font-size: 20px;
+            color: #0F0F0F;
+            margin-bottom: 20px;
+        }
+        .highlight {
+            color: #DC143C;
+            font-weight: 600;
+        }
+        p {
+            color: #6B7280;
+            margin-bottom: 20px;
+        }
+        .stats-box {
+            background-color: #FAFAFA;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        .stat {
+            flex: 1;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #DC143C;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #9CA3AF;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .commitments-section {
+            background-color: #f5f3ef;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        .commitments-section h3 {
+            color: #C5A059;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0 0 15px 0;
+        }
+        .commitment-item {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid #C5A059;
+        }
+        .commitment-item:last-child {
+            margin-bottom: 0;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: #DC143C;
+            color: #FFFFFF;
+            padding: 16px 36px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .cta-section {
+            text-align: center;
+            margin: 35px 0;
+        }
+        .quote {
+            text-align: center;
+            font-style: italic;
+            color: #9CA3AF;
+            padding: 20px;
+            border-top: 1px solid #E5E7EB;
+            margin-top: 30px;
+        }
+        .quote-author {
+            font-style: normal;
+            color: #C5A059;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        .footer {
+            background-color: #0F0F0F;
+            color: #9CA3AF;
+            padding: 25px 30px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .footer a {
+            color: #C5A059;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 style="color:#C15E5F;">UpSprint.io</h1>
+            <p>Next Sprint</p>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <p class="greeting">
+                {{ greeting }}, <span class="highlight">{{ user_name }}</span>!
+            </p>
+
+            <p>
+                {{ message }}
+            </p>
+
+            <div class="stats-box">
+                <div class="stat">
+                    <div class="stat-value">{{ sprints_today }}</div>
+                    <div class="stat-label">Sprints Today</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">{{ sprints_remaining }}</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">{{ current_streak }}</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+            </div>
+
+            {% if pending_commitments %}
+            <div class="commitments-section">
+                <h3>Your Pending Commitments</h3>
+                {% for commitment in pending_commitments %}
+                <div class="commitment-item">
+                    {{ commitment }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="cta-section">
+                <a href="{{ app_url }}" class="cta-button">Start Your Next Sprint</a>
+            </div>
+
+            <div class="quote">
+                "{{ daily_quote }}"
+                <div class="quote-author">{{ quote_author }}</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                <a href="{{ unsubscribe_url }}">Manage notification preferences</a>
+            </p>
+            <p>&copy; 2026 UpSprint.io.</p>
+        </div>
+    </div>
+</body>
+</html>

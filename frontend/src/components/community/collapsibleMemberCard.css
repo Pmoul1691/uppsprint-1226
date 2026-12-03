@@ -1,0 +1,10 @@
+.member-collapse-grid {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 150ms ease;
+}
+.member-collapse-grid[data-open="false"] { grid-template-rows: 0fr; }
+.member-collapse-clip { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .member-collapse-grid { transition: none; }
+}

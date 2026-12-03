@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What you got done this week</title>
+</head>
+<body style="margin:0;padding:0;background:#FDFAF4;font-family:Georgia,'Times New Roman',serif;color:#2C2410;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FDFAF4;padding:40px 20px;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #E8D4A0;">
+          <!-- Header -->
+          <tr>
+            <td style="padding:36px 40px 24px;border-bottom:1px solid #E8D4A0;">
+              <p style="font-size:11px;letter-spacing:0.25em;color:#AD893E;text-transform:uppercase;margin:0 0 8px;font-family:Arial,sans-serif;">From Pete · Week of {{ week_label }}</p>
+              <h1 style="font-size:28px;line-height:1.2;color:#2C2410;margin:0;font-weight:600;">
+                Hey {{ first_name }},<br/>
+                here's what you actually got done.
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Hero stat -->
+          <tr>
+            <td style="padding:32px 40px 8px;">
+              <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 8px;font-family:Arial,sans-serif;">Your week</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="33%" align="left" valign="top" style="padding-right:8px;">
+                    <p style="margin:0;font-size:36px;font-weight:600;color:#2C2410;line-height:1;">{{ commitments_completed }}</p>
+                    <p style="margin:6px 0 0;font-size:13px;color:#6b6b6b;">commitments done</p>
+                  </td>
+                  <td width="33%" align="left" valign="top" style="padding:0 8px;">
+                    <p style="margin:0;font-size:36px;font-weight:600;color:#2C2410;line-height:1;">{{ sprints_run }}</p>
+                    <p style="margin:6px 0 0;font-size:13px;color:#6b6b6b;">90-min focus blocks</p>
+                  </td>
+                  <td width="33%" align="left" valign="top" style="padding-left:8px;">
+                    <p style="margin:0;font-size:36px;font-weight:600;color:{% if streak_days >= 5 %}#22C55E{% else %}#2C2410{% endif %};line-height:1;">{{ streak_days }}{% if streak_days >= 5 %} 🔥{% endif %}</p>
+                    <p style="margin:6px 0 0;font-size:13px;color:#6b6b6b;">day streak</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pete-voice opener -->
+          <tr>
+            <td style="padding:24px 40px 8px;">
+              <p style="margin:0;font-size:16px;line-height:1.7;color:#2C2410;">{{ pete_opener }}</p>
+            </td>
+          </tr>
+
+          {% if top_wins %}
+          <!-- Top 3 wins -->
+          <tr>
+            <td style="padding:32px 40px 16px;">
+              <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 12px;font-family:Arial,sans-serif;">Receipts · what you closed out</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                {% for w in top_wins %}
+                <tr>
+                  <td style="padding:10px 14px;background:#FDFAF4;border-left:3px solid #C5A059;margin-bottom:8px;">
+                    <p style="margin:0;font-size:15px;color:#2C2410;line-height:1.5;">{{ w }}</p>
+                  </td>
+                </tr>
+                <tr><td style="height:8px;"></td></tr>
+                {% endfor %}
+              </table>
+            </td>
+          </tr>
+          {% endif %}
+
+          {% if circle_callout %}
+          <!-- Circle peer win -->
+          <tr>
+            <td style="padding:16px 40px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F5EDD6;border-radius:8px;">
+                <tr>
+                  <td style="padding:18px 20px;">
+                    <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 8px;font-family:Arial,sans-serif;">From your Circle</p>
+                    <p style="margin:0;font-size:15px;line-height:1.6;color:#2C2410;">{{ circle_callout }}</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {% endif %}
+
+          <!-- Pete's prompt for next week -->
+          <tr>
+            <td style="padding:24px 40px 16px;">
+              <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 8px;font-family:Arial,sans-serif;">For the week ahead</p>
+              <p style="margin:0;font-size:16px;line-height:1.7;color:#2C2410;">{{ pete_prompt }}</p>
+            </td>
+          </tr>
+
+          <!-- CTA -->
+          <tr>
+            <td style="padding:24px 40px 36px;" align="left">
+              <a href="{{ app_url }}/app" style="display:inline-block;background:#DC143C;color:#ffffff;padding:14px 32px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;font-family:Arial,sans-serif;">
+                Plan Monday's first sprint
+              </a>
+            </td>
+          </tr>
+
+          <!-- Sign-off -->
+          <tr>
+            <td style="padding:0 40px 36px;">
+              <p style="margin:0;font-size:16px;line-height:1.6;color:#2C2410;">Pete</p>
+              <p style="margin:8px 0 0;font-size:12px;color:#9b9b9b;">Author of <em>UP</em>. Decades helping people and teams do their most focused work.</p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:18px 40px;border-top:1px solid #E8D4A0;background:#FDFAF4;">
+              <p style="margin:0;font-size:11px;color:#9b9b9b;line-height:1.6;font-family:Arial,sans-serif;text-align:center;">
+                You're receiving this weekly summary because you opted in.
+                <a href="{{ app_url }}/preferences" style="color:#AD893E;text-decoration:underline;">Adjust your email preferences</a>.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

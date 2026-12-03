@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Daily Digest - {{ date }}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #0F0F0F;
+            margin: 0;
+            padding: 0;
+            background-color: #FAFAFA;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #FFFFFF;
+        }
+        .header {
+            background-color: #FFFFFF;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 3px solid #C5A059;
+        }
+        .header img {
+            width: 60px;
+            height: 60px;
+        }
+        .header h1 {
+            color: #0F0F0F;
+            font-size: 24px;
+            font-weight: 400;
+            margin: 15px 0 0 0;
+            letter-spacing: 2px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            color: #0F0F0F;
+            margin-bottom: 20px;
+        }
+        .stats-grid {
+            display: table;
+            width: 100%;
+            margin: 25px 0;
+            border-collapse: separate;
+            border-spacing: 10px;
+        }
+        .stat-box {
+            display: table-cell;
+            background-color: #FAFAFA;
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            width: 33%;
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: 300;
+            color: #C5A059;
+        }
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9CA3AF;
+            margin-top: 5px;
+        }
+        .section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #C5A059;
+            margin: 30px 0 15px 0;
+            border-bottom: 1px solid #E5E2DC;
+            padding-bottom: 10px;
+        }
+        .activity-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #E5E2DC;
+        }
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        .activity-user {
+            font-weight: 600;
+            color: #0F0F0F;
+        }
+        .activity-action {
+            color: #6B7280;
+            font-size: 14px;
+        }
+        .activity-time {
+            color: #9CA3AF;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        .sprint-item {
+            background-color: #FAFAFA;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid #C5A059;
+        }
+        .sprint-name {
+            font-weight: 600;
+            color: #0F0F0F;
+        }
+        .sprint-time {
+            color: #C5A059;
+            font-size: 14px;
+        }
+        .sprint-focus {
+            color: #6B7280;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: #C5A059;
+            color: #FFFFFF;
+            padding: 14px 28px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-top: 25px;
+        }
+        .cta-button:hover {
+            background-color: #B08D3E;
+        }
+        .footer {
+            background-color: #0F0F0F;
+            color: #9CA3AF;
+            padding: 25px 30px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .footer a {
+            color: #C5A059;
+            text-decoration: none;
+        }
+        .quote {
+            font-style: italic;
+            color: #6B7280;
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid #E5E2DC;
+            margin-top: 30px;
+        }
+        .empty-state {
+            color: #9CA3AF;
+            font-style: italic;
+            padding: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <img src="https://upsprint.io/upsprint-logo-red-dots.png" alt="UpSprint.io" />
+            <h1 style="color:#C15E5F;">UpSprint.io</h1>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <p class="greeting">Hello {{ user_name }},</p>
+            <p>Here's your daily digest for <strong>{{ date }}</strong>:</p>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-number">{{ sprints_completed }}/{{ total_sprints }}</div>
+                    <div class="stat-label">Sprints Completed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">{{ focus_hours }}h</div>
+                    <div class="stat-label">Focus Time</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">{{ completion_rate }}%</div>
+                    <div class="stat-label">Completion Rate</div>
+                </div>
+            </div>
+
+            <!-- Circle Activity -->
+            <div class="section-title">Circle Activity</div>
+            {% if circle_activity %}
+                {% for activity in circle_activity %}
+                <div class="activity-item">
+                    <span class="activity-user">{{ activity.user_name }}</span>
+                    <span class="activity-action">{{ activity.action }}</span>
+                    <div class="activity-time">{{ activity.time }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-state">No recent activity from your circle.</p>
+            {% endif %}
+
+            <!-- Upcoming Sprints -->
+            <div class="section-title">Tomorrow's Focus</div>
+            {% if upcoming_sprints %}
+                {% for sprint in upcoming_sprints %}
+                <div class="sprint-item">
+                    <div class="sprint-name">{{ sprint.name }}</div>
+                    <div class="sprint-time">{{ sprint.time }}</div>
+                    <div class="sprint-focus">{{ sprint.focus }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-state">Plan your tomorrow using the 8-Hour Business Plan.</p>
+            {% endif %}
+
+            <!-- CTA -->
+            <div style="text-align: center;">
+                <a href="{{ app_url }}" class="cta-button">Open UpSprint.io</a>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>&copy; 2026 UpSprint.io.</p>
+            <p>
+                <a href="{{ unsubscribe_url }}">Manage notification preferences</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

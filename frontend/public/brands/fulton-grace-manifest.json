@@ -1,0 +1,17 @@
+{
+  "id": "/app",
+  "short_name": "Fulton Grace Focus",
+  "name": "Fulton Grace Focus",
+  "description": "Pick a Commitment, focus in a Sprint, and work alongside other Fulton Grace agents.",
+  "icons": [
+    {"src": "/brands/fulton-grace-focus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/brands/fulton-grace-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/brands/fulton-grace-icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#043B87",
+  "background_color": "#FAFAFA"
+}

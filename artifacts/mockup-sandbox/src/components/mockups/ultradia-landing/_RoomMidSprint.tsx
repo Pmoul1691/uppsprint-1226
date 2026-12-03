@@ -1,0 +1,168 @@
+import { useEffect, useState } from "react";
+import { Timer, Mic, MicOff, Phone } from "lucide-react";
+
+const GOLD = "#C67C1E";
+
+const SEATS = [
+  {
+    initials: "JM",
+    avatarBg: "#2E9B8F",
+    active: true,
+    muted: false,
+    label: "WORKING ON",
+    you: false,
+    count: "1/3",
+    progress: 33,
+    tasks: [
+      { text: "Outline the Q3 sales deck", done: false },
+      { text: "Draft the cover email", done: false },
+      { text: "Book the review call", done: true },
+    ],
+  },
+  {
+    initials: "RA",
+    avatarBg: "#9B4DE0",
+    active: false,
+    muted: true,
+    label: "WORKING ON",
+    you: false,
+    count: "0/2",
+    progress: 4,
+    tasks: [
+      { text: "Clear the inbox to zero", done: false },
+      { text: "Reply to 3 priority threads", done: false },
+    ],
+  },
+  {
+    initials: "SP",
+    avatarBg: "#E6A81E",
+    active: false,
+    muted: false,
+    label: "WORKING ON",
+    you: false,
+    count: "1/2",
+    progress: 50,
+    tasks: [
+      { text: "Edit chapter three", done: false },
+      { text: "Fix the timeline notes", done: true },
+    ],
+  },
+  {
+    initials: "YOU",
+    avatarBg: "#22A05B",
+    active: false,
+    muted: false,
+    label: "WORKING ON",
+    you: true,
+    count: "2/3",
+    progress: 66,
+    tasks: [
+      { text: "Send the signed proposal", done: false },
+      { text: "Update the CRM", done: true },
+      { text: "Block tomorrow's focus", done: true },
+    ],
+  },
+];
+
+const AudioBars = () => (
+  <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true">
+    <rect x="0" y="4" width="2.5" height="4" rx="1.25" fill={GOLD} />
+    <rect x="4" y="1" width="2.5" height="10" rx="1.25" fill={GOLD} />
+    <rect x="8" y="3" width="2.5" height="6" rx="1.25" fill={GOLD} />
+    <rect x="11.5" y="5" width="2.5" height="2.5" rx="1.25" fill={GOLD} />
+  </svg>
+);
+
+const CheckIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true" className="shrink-0 mt-[3px]">
+    <circle cx="6.5" cy="6.5" r="6" fill="#41CB7B" />
+    <path d="M3.6 6.7l1.9 1.9 3.9-4" stroke="#14261B" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const OpenDot = () => (
+  <span aria-hidden="true" className="shrink-0 mt-[4px] w-[11px] h-[11px] rounded-full border-[1.5px] border-[#6B655D]" />
+);
+
+const Seat = ({ seat }) => (
+  <div
+    className={`rounded-xl overflow-hidden bg-[#1D1A17] ${
+      seat.active ? "border-2 border-[#C67C1E] shadow-[0_0_22px_rgba(198,124,30,0.35)]" : "border border-[#332E29]"
+    }`}
+  >
+    <div className="relative flex items-center justify-center bg-[#2A2621] py-5">
+      {seat.active && <span className="absolute top-2 left-2" aria-label="Speaking"><AudioBars /></span>}
+      {seat.muted ? (
+        <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#C93B3B] flex items-center justify-center" aria-label="Muted">
+          <MicOff size={11} className="text-white" strokeWidth={2.4} />
+        </span>
+      ) : (
+        !seat.active && <span className="absolute top-2 right-2" aria-label="Unmuted"><Mic size={13} className="text-[#8F8A82]" strokeWidth={2.2} /></span>
+      )}
+      <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white font-bold text-[13px] sm:text-sm tracking-wide" style={{ backgroundColor: seat.avatarBg }}>
+        {seat.initials}
+      </span>
+    </div>
+    <div className="bg-[#171412] px-3 py-3">
+      <p className="text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] text-[#8F8A82] mb-1.5">
+        {seat.you && <span className="text-[#C67C1E]">YOU &middot; </span>}
+        {seat.label} <span className="text-[#ECE7E0]">{seat.count}</span>
+      </p>
+      <div className="h-1 rounded-full bg-white/10 mb-2.5" aria-hidden="true">
+        <div className="h-1 rounded-full bg-[#C67C1E]" style={{ width: `${seat.progress}%` }} />
+      </div>
+      <ul className="space-y-1.5">
+        {seat.tasks.map((task) => (
+          <li key={task.text} className="flex items-start gap-1.5 text-[11px] sm:text-xs leading-snug">
+            {task.done ? <CheckIcon /> : <OpenDot />}
+            <span className={task.done ? "text-[#8F8A82] line-through" : "text-[#ECE7E0]"}>{task.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+);
+
+const START_SECONDS = 16 * 60 + 58;
+
+export default function RoomMidSprint() {
+  const [secondsLeft, setSecondsLeft] = useState(START_SECONDS);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) return undefined;
+    const id = setInterval(() => {
+      setSecondsLeft((seconds) => (seconds > 0 ? seconds - 1 : START_SECONDS));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [reducedMotion]);
+
+  const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const seconds = String(secondsLeft % 60).padStart(2, "0");
+
+  return (
+    <div className="rounded-3xl bg-[#211E1B] p-3 sm:p-5 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.45)]" data-testid="room-mid-sprint">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+        {SEATS.map((seat) => <Seat key={seat.initials} seat={seat} />)}
+      </div>
+      <div className="flex items-center justify-between mt-3 sm:mt-4">
+        <div className="flex items-center gap-2 rounded-full bg-[#171412] px-3.5 py-2 sm:px-4" data-testid="room-timer">
+          <Timer size={15} className="text-[#C67C1E]" strokeWidth={2.4} aria-hidden="true" />
+          <span className="font-mono font-bold text-sm sm:text-base text-[#ECE7E0] tabular-nums">{minutes}:{seconds}</span>
+          <span className="text-[10px] sm:text-[11px] font-semibold text-[#C67C1E]">left of 90</span>
+        </div>
+        <div aria-hidden="true" className="flex items-center justify-center rounded-xl bg-[#C93B3B] px-4 py-2 sm:px-5">
+          <Phone size={16} className="text-white rotate-[135deg]" strokeWidth={2.2} />
+        </div>
+      </div>
+    </div>
+  );
+}

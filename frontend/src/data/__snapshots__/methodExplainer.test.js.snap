@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`METHOD_EXPLAINER copy matches the locked snapshot 1`] = `
+Object {
+  "paragraphs": Array [
+    "Your brain is not built to grind for eight hours straight. Focus comes in waves. You get roughly 75 minutes of sharp attention, then it drops. Push past that and you are just moving slower and calling it work.",
+    "This is not a motivation problem. It is how human attention is wired. Researchers call these ultradian rhythms: natural cycles of focus and fatigue that repeat through the day, about every 90 minutes.",
+    "The Ultradian Method© works with that wave instead of against it. You run one sprint: 75 minutes of real focus on one thing, then 15 minutes of true rest. Then you go again. The rest is not a reward for finishing. It is part of the work, because it is what makes the next sprint possible.",
+    "That is the whole foundation. Come, focus, execute. One thing at a time, done every day. Not in bursts. Not when you feel like it. Daily.",
+    "Because that is how growth actually happens. Not all at once. A little, every day, on purpose.",
+  ],
+  "tagline": "Growth. Delivered. Daily.",
+  "title": "The idea everything is built on.",
+}
+`;

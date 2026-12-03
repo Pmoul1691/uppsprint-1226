@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Client Recap - {{ week_range }}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #0F0F0F;
+            margin: 0;
+            padding: 0;
+            background-color: #F5F5F5;
+        }
+        .wrapper {
+            background-color: #F5F5F5;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+        .header {
+            background: linear-gradient(135deg, #0F0F0F 0%, #1a1a1a 100%);
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header-badge {
+            display: inline-block;
+            background-color: #C5A059;
+            color: #FFFFFF;
+            font-size: 10px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        .header h1 {
+            color: #FFFFFF;
+            font-size: 28px;
+            font-weight: 300;
+            margin: 0 0 8px 0;
+            letter-spacing: 2px;
+        }
+        .header .date-range {
+            color: #9CA3AF;
+            font-size: 14px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            color: #0F0F0F;
+            margin-bottom: 25px;
+        }
+        
+        /* Overview Stats */
+        .overview-section {
+            background: linear-gradient(135deg, #C5A059 0%, #D4B068 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            color: #FFFFFF;
+        }
+        .overview-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        .overview-grid {
+            display: table;
+            width: 100%;
+        }
+        .overview-stat {
+            display: table-cell;
+            text-align: center;
+            width: 25%;
+        }
+        .overview-number {
+            font-size: 32px;
+            font-weight: 300;
+            line-height: 1;
+        }
+        .overview-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.85;
+            margin-top: 8px;
+        }
+        
+        /* Client Cards */
+        .section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #C5A059;
+            margin: 30px 0 15px 0;
+            border-bottom: 1px solid #E5E2DC;
+            padding-bottom: 10px;
+        }
+        
+        .client-card {
+            background-color: #FAFAFA;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #C5A059;
+        }
+        .client-card.needs-attention {
+            border-left-color: #EF4444;
+            background-color: #FEF2F2;
+        }
+        .client-card.top-performer {
+            border-left-color: #10B981;
+            background-color: #F0FDF4;
+        }
+        .client-header {
+            display: table;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .client-info {
+            display: table-cell;
+            vertical-align: middle;
+        }
+        .client-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0F0F0F;
+        }
+        .client-email {
+            font-size: 12px;
+            color: #9CA3AF;
+        }
+        .client-badge {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: right;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 10px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .badge-top {
+            background-color: #10B981;
+            color: #FFFFFF;
+        }
+        .badge-attention {
+            background-color: #EF4444;
+            color: #FFFFFF;
+        }
+        .badge-steady {
+            background-color: #6B7280;
+            color: #FFFFFF;
+        }
+        
+        .client-stats {
+            display: table;
+            width: 100%;
+            background-color: #FFFFFF;
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .client-stat {
+            display: table-cell;
+            text-align: center;
+            width: 25%;
+        }
+        .client-stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0F0F0F;
+        }
+        .client-stat-value.good {
+            color: #10B981;
+        }
+        .client-stat-value.warning {
+            color: #F59E0B;
+        }
+        .client-stat-value.bad {
+            color: #EF4444;
+        }
+        .client-stat-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9CA3AF;
+            margin-top: 4px;
+        }
+        
+        .client-trend {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #6B7280;
+        }
+        .trend-up {
+            color: #10B981;
+        }
+        .trend-down {
+            color: #EF4444;
+        }
+        
+        /* Highlights Section */
+        .highlights-grid {
+            display: table;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .highlight-box {
+            display: table-cell;
+            width: 50%;
+            padding: 15px;
+            vertical-align: top;
+        }
+        .highlight-box:first-child {
+            padding-left: 0;
+        }
+        .highlight-box:last-child {
+            padding-right: 0;
+        }
+        .highlight-card {
+            background-color: #0F0F0F;
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+        }
+        .highlight-title {
+            color: #C5A059;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        .highlight-item {
+            color: #FFFFFF;
+            font-size: 14px;
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+        .highlight-item:before {
+            content: "•";
+            color: #C5A059;
+            position: absolute;
+            left: 0;
+        }
+        .highlight-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* Week Summary Chart */
+        .week-chart {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #FAFAFA;
+            border-radius: 12px;
+        }
+        .chart-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9CA3AF;
+            margin-bottom: 15px;
+        }
+        .chart-bars {
+            display: table;
+            width: 100%;
+        }
+        .chart-day {
+            display: table-cell;
+            text-align: center;
+            width: 14.28%;
+            vertical-align: bottom;
+        }
+        .chart-bar-container {
+            height: 80px;
+            position: relative;
+            margin-bottom: 8px;
+        }
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            background: linear-gradient(to top, #C5A059, #D4B068);
+            border-radius: 4px 4px 0 0;
+        }
+        .chart-day-label {
+            font-size: 11px;
+            color: #9CA3AF;
+        }
+        .chart-day-value {
+            font-size: 10px;
+            color: #6B7280;
+            margin-top: 4px;
+        }
+        
+        /* Action Items */
+        .action-item {
+            display: table;
+            width: 100%;
+            padding: 15px;
+            background-color: #FEF3C7;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .action-icon {
+            display: table-cell;
+            width: 30px;
+            vertical-align: top;
+            font-size: 18px;
+        }
+        .action-content {
+            display: table-cell;
+            vertical-align: top;
+        }
+        .action-title {
+            font-weight: 600;
+            color: #92400E;
+            font-size: 14px;
+        }
+        .action-description {
+            color: #A16207;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        
+        /* CTA */
+        .cta-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #C5A059 0%, #D4B068 100%);
+            color: #FFFFFF;
+            padding: 16px 40px;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: #0F0F0F;
+            color: #9CA3AF;
+            padding: 30px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .footer a {
+            color: #C5A059;
+            text-decoration: none;
+        }
+        .footer-logo {
+            color: #FFFFFF;
+            font-size: 16px;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+        .footer-tagline {
+            font-size: 11px;
+            color: #C5A059;
+            margin-bottom: 15px;
+        }
+        
+        .empty-state {
+            color: #9CA3AF;
+            font-style: italic;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-badge">Coach Dashboard</div>
+                <h1>WEEKLY CLIENT RECAP</h1>
+                <div class="date-range">{{ week_range }}</div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <p class="greeting">Hello {{ coach_name }},</p>
+                <p>Here's your weekly summary of client activity and performance.</p>
+
+                <!-- Overview Stats -->
+                <div class="overview-section">
+                    <div class="overview-title">Week at a Glance</div>
+                    <div class="overview-grid">
+                        <div class="overview-stat">
+                            <div class="overview-number">{{ total_clients }}</div>
+                            <div class="overview-label">Total Clients</div>
+                        </div>
+                        <div class="overview-stat">
+                            <div class="overview-number">{{ active_clients }}</div>
+                            <div class="overview-label">Active This Week</div>
+                        </div>
+                        <div class="overview-stat">
+                            <div class="overview-number">{{ avg_completion }}%</div>
+                            <div class="overview-label">Avg Completion</div>
+                        </div>
+                        <div class="overview-stat">
+                            <div class="overview-number">{{ total_sprints }}</div>
+                            <div class="overview-label">Total Sprints</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Week Activity Chart -->
+                <div class="week-chart">
+                    <div class="chart-title">Client Activity by Day</div>
+                    <div class="chart-bars">
+                        {% for day in week_activity %}
+                        <div class="chart-day">
+                            <div class="chart-bar-container">
+                                <div class="chart-bar" style="height: {{ day.percentage }}%;"></div>
+                            </div>
+                            <div class="chart-day-label">{{ day.label }}</div>
+                            <div class="chart-day-value">{{ day.count }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Needs Attention -->
+                {% if needs_attention %}
+                <div class="section-title">⚠️ Needs Attention</div>
+                {% for client in needs_attention %}
+                <div class="client-card needs-attention">
+                    <div class="client-header">
+                        <div class="client-info">
+                            <div class="client-name">{{ client.name }}</div>
+                            <div class="client-email">{{ client.email }}</div>
+                        </div>
+                        <div class="client-badge">
+                            <span class="badge badge-attention">{{ client.alert_reason }}</span>
+                        </div>
+                    </div>
+                    <div class="client-stats">
+                        <div class="client-stat">
+                            <div class="client-stat-value bad">{{ client.sprints_this_week }}</div>
+                            <div class="client-stat-label">Sprints</div>
+                        </div>
+                        <div class="client-stat">
+                            <div class="client-stat-value bad">{{ client.completion_rate }}%</div>
+                            <div class="client-stat-label">Completion</div>
+                        </div>
+                        <div class="client-stat">
+                            <div class="client-stat-value">{{ client.days_active }}/7</div>
+                            <div class="client-stat-label">Days Active</div>
+                        </div>
+                        <div class="client-stat">
+                            <div class="client-stat-value">{{ client.streak }}</div>
+                            <div class="client-stat-label">Streak</div>
+                        </div>
+                    </div>
+                    <div class="client-trend trend-down">↓ {{ client.trend_message }}</div>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <!-- Top Performers -->
+                {% if top_performers %}
+                <div class="section-title">🏆 Top Performers</div>
+                {% for client in top_performers %}
+                <div class="client-card top-performer">
+                    <div class="client-header">
+                        <div class="client-info">
+                            <div class="client-name">{{ client.name }}</div>
+                            <div class="client-email">{{ client.email }}</div>
+                        </div>
+                        <div class="client-badge">
+                            <span class="badge badge-top">Top {{ client.percentile }}%</span>
+                        </div>
+                    </div>
+                    <div class="client-stats">
+                        <div class="client-stat">
+                            <div class="client-stat-value good">{{ client.sprints_this_week }}</div>
+                            <div class="client-stat-label">Sprints</div>
+                        </div>
+                        <div class="client-stat">
+                            <div class="client-stat-value good">{{ client.completion_rate }}%</div>
+                            <div class="client-stat-label">Completion</div>
+                        </div>
+                        <div class="client-stat">
+                            <div class="client-stat-value">{{ client.days_active }}/7</div>
+                            <div class="client-stat-label">Days Active</div>
+                        </div>
+                        <div class="client-stat">
+                            <div class="client-stat-value">{{ client.streak }}</div>
+                            <div class="client-stat-label">Streak</div>
+                        </div>
+                    </div>
+                    <div class="client-trend trend-up">↑ {{ client.trend_message }}</div>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <!-- All Clients Summary -->
+                <div class="section-title">All Clients</div>
+                {% if all_clients %}
+                    {% for client in all_clients %}
+                    <div class="client-card">
+                        <div class="client-header">
+                            <div class="client-info">
+                                <div class="client-name">{{ client.name }}</div>
+                                <div class="client-email">{{ client.email }}</div>
+                            </div>
+                            <div class="client-badge">
+                                <span class="badge badge-steady">{{ client.status }}</span>
+                            </div>
+                        </div>
+                        <div class="client-stats">
+                            <div class="client-stat">
+                                <div class="client-stat-value">{{ client.sprints_this_week }}</div>
+                                <div class="client-stat-label">Sprints</div>
+                            </div>
+                            <div class="client-stat">
+                                <div class="client-stat-value {{ 'good' if client.completion_rate >= 70 else 'warning' if client.completion_rate >= 40 else 'bad' }}">{{ client.completion_rate }}%</div>
+                                <div class="client-stat-label">Completion</div>
+                            </div>
+                            <div class="client-stat">
+                                <div class="client-stat-value">{{ client.commitments_completed }}/{{ client.total_commitments }}</div>
+                                <div class="client-stat-label">Executed</div>
+                            </div>
+                            <div class="client-stat">
+                                <div class="client-stat-value">{{ client.streak }}</div>
+                                <div class="client-stat-label">Streak</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty-state">No clients assigned yet</p>
+                {% endif %}
+
+                <!-- Action Items -->
+                {% if action_items %}
+                <div class="section-title">Recommended Actions</div>
+                {% for action in action_items %}
+                <div class="action-item">
+                    <div class="action-icon">{{ action.icon }}</div>
+                    <div class="action-content">
+                        <div class="action-title">{{ action.title }}</div>
+                        <div class="action-description">{{ action.description }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <!-- CTA -->
+                <div class="cta-section">
+                    <a href="{{ dashboard_url }}" class="cta-button">Open Dashboard</a>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <div class="footer-logo" style="color:#C15E5F;">UpSprint.io</div>
+                <p>Weekly coach recap for {{ coach_name }}</p>
+                <p style="margin-top: 15px;">
+                    <a href="{{ settings_url }}">Manage preferences</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

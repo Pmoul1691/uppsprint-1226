@@ -1,0 +1,8 @@
+{
+  "focus_minutes": 75,
+  "recovery_minutes": 15,
+  "default_daily_sprints": 2,
+  "max_daily_sprints": 6,
+  "day_start": "08:00",
+  "lunch_minutes": 30
+}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Six-Touch health report</title>
+</head>
+<body style="margin:0;padding:0;background:#FDFAF4;font-family:Georgia,'Times New Roman',serif;color:#2C2410;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FDFAF4;padding:40px 20px;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #E8D4A0;">
+
+          <!-- Header -->
+          <tr>
+            <td style="padding:36px 40px 24px;border-bottom:1px solid #E8D4A0;">
+              <p style="font-size:11px;letter-spacing:0.25em;color:#AD893E;text-transform:uppercase;margin:0 0 8px;font-family:Arial,sans-serif;">From Pete · {{ today_label }}</p>
+              <h1 style="font-size:28px;line-height:1.2;color:#2C2410;margin:0;font-weight:600;">
+                Hey {{ first_name }},<br/>
+                here's your relationship health report.
+              </h1>
+              <p style="margin:14px 0 0;font-size:13px;color:#9b9b9b;font-family:Arial,sans-serif;">{{ method_label }} · Tag: {{ tag }} · {{ roster_count }} contacts</p>
+            </td>
+          </tr>
+
+          <!-- Hero stats: cycle progress + week total + streak -->
+          <tr>
+            <td style="padding:32px 40px 8px;">
+              <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 12px;font-family:Arial,sans-serif;">Where you stand</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="33%" align="left" valign="top" style="padding-right:8px;">
+                    <p style="margin:0;font-size:36px;font-weight:600;color:#2C2410;line-height:1;">{{ week_total }}</p>
+                    <p style="margin:6px 0 0;font-size:13px;color:#6b6b6b;">touches this week</p>
+                  </td>
+                  <td width="33%" align="left" valign="top" style="padding:0 8px;">
+                    <p style="margin:0;font-size:36px;font-weight:600;color:{% if streak_days >= 5 %}#22C55E{% else %}#2C2410{% endif %};line-height:1;">{{ streak_days }}{% if streak_days >= 5 %} 🔥{% endif %}</p>
+                    <p style="margin:6px 0 0;font-size:13px;color:#6b6b6b;">day streak</p>
+                  </td>
+                  <td width="33%" align="left" valign="top" style="padding-left:8px;">
+                    <p style="margin:0;font-size:36px;font-weight:600;color:#2C2410;line-height:1;">{{ days_into_cycle }}<span style="font-size:18px;color:#9b9b9b;font-weight:400;">/{{ cycle_days }}</span></p>
+                    <p style="margin:6px 0 0;font-size:13px;color:#6b6b6b;">day in cycle</p>
+                  </td>
+                </tr>
+              </table>
+              <!-- Cycle progress bar -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;">
+                <tr>
+                  <td style="background:#FDFAF4;border:1px solid #E8D4A0;border-radius:999px;height:8px;padding:0;">
+                    <table width="{{ cycle_progress_pct }}%" cellpadding="0" cellspacing="0" border="0" style="background:#C5A059;border-radius:999px;height:8px;">
+                      <tr><td style="line-height:0;font-size:0;">&nbsp;</td></tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pete-voice opener -->
+          <tr>
+            <td style="padding:24px 40px 8px;">
+              <p style="margin:0;font-size:16px;line-height:1.7;color:#2C2410;">{{ pete_opener }}</p>
+            </td>
+          </tr>
+
+          {% if week_total > 0 %}
+          <!-- Channel coverage breakdown -->
+          <tr>
+            <td style="padding:32px 40px 8px;">
+              <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 12px;font-family:Arial,sans-serif;">How you reached out · last 7 days</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                {% for ch in channel_breakdown %}
+                <tr>
+                  <td style="padding:6px 0;">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="35%" valign="middle" style="font-family:Arial,sans-serif;font-size:13px;color:#2C2410;">{{ ch.label }}</td>
+                        <td width="55%" valign="middle">
+                          <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td style="background:#FDFAF4;border:1px solid #E8D4A0;border-radius:4px;height:14px;padding:0;">
+                                {% if ch.count > 0 %}
+                                <table width="{{ (ch.count * 100 / week_total)|int }}%" cellpadding="0" cellspacing="0" border="0" style="background:{% if ch.count == 0 %}#E8D4A0{% else %}#C5A059{% endif %};border-radius:4px;height:14px;min-width:8px;">
+                                  <tr><td style="line-height:0;font-size:0;">&nbsp;</td></tr>
+                                </table>
+                                {% endif %}
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                        <td width="10%" align="right" valign="middle" style="font-family:Arial,sans-serif;font-size:13px;color:{% if ch.count == 0 %}#DC143C{% else %}#2C2410{% endif %};font-weight:600;">{{ ch.count }}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                {% endfor %}
+              </table>
+              {% if weakest_channel_label %}
+              <p style="margin:14px 0 0;font-size:13px;color:#9b6b1f;font-family:Arial,sans-serif;font-style:italic;">Gap: {{ weakest_channel_label }} is where you reached out least this week.</p>
+              {% endif %}
+            </td>
+          </tr>
+          {% endif %}
+
+          {% if top_wins %}
+          <!-- Top wins this week -->
+          <tr>
+            <td style="padding:32px 40px 8px;">
+              <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 12px;font-family:Arial,sans-serif;">Receipts · what you closed out</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                {% for w in top_wins %}
+                <tr>
+                  <td style="padding:10px 14px;background:#FDFAF4;border-left:3px solid #C5A059;">
+                    <p style="margin:0;font-size:15px;color:#2C2410;line-height:1.5;">{{ w.name }} <span style="color:#9b9b9b;font-size:13px;">· {{ w.channel_label }}</span></p>
+                  </td>
+                </tr>
+                <tr><td style="height:8px;"></td></tr>
+                {% endfor %}
+              </table>
+            </td>
+          </tr>
+          {% endif %}
+
+          {% if stale_contacts %}
+          <!-- 90+ days untouched -->
+          <tr>
+            <td style="padding:24px 40px 8px;">
+              <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 8px;font-family:Arial,sans-serif;">Where business leaks · 90+ days untouched</p>
+              <p style="margin:0 0 14px;font-size:13px;color:#9b9b9b;font-family:Arial,sans-serif;">{{ stale_total }} contact{% if stale_total != 1 %}s{% endif %} in your roster haven't heard from you in 90+ days. Top {{ stale_contacts|length }} oldest:</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                {% for c in stale_contacts %}
+                <tr>
+                  <td style="padding:10px 14px;background:#FDFAF4;border-left:3px solid #DC143C;">
+                    <p style="margin:0;font-size:15px;color:#2C2410;line-height:1.4;font-weight:600;">{{ c.name }}</p>
+                    <p style="margin:4px 0 0;font-size:12px;color:#9b9b9b;font-family:Arial,sans-serif;">
+                      {% if c.days_since %}{{ c.days_since }} days ago{% else %}Never logged{% endif %}{% if c.phone %} · {{ c.phone }}{% endif %}{% if c.email %} · {{ c.email }}{% endif %}
+                    </p>
+                  </td>
+                </tr>
+                <tr><td style="height:8px;"></td></tr>
+                {% endfor %}
+              </table>
+            </td>
+          </tr>
+          {% endif %}
+
+          {% if upcoming_birthdays %}
+          <!-- Upcoming birthdays from Google Contacts -->
+          <tr>
+            <td style="padding:24px 40px 8px;">
+              <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 8px;font-family:Arial,sans-serif;">🎂 Birthdays · next 14 days</p>
+              <p style="margin:0 0 14px;font-size:13px;color:#9b9b9b;font-family:Arial,sans-serif;">A 60-second handwritten note on a birthday earns more than a month of follow-ups.</p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                {% for b in upcoming_birthdays %}
+                <tr>
+                  <td style="padding:10px 14px;background:#FDFAF4;border-left:3px solid #C5A059;">
+                    <p style="margin:0;font-size:15px;color:#2C2410;line-height:1.4;font-weight:600;">{{ b.name }}{% if b.turning_age %} <span style="color:#9b9b9b;font-weight:400;font-size:13px;">· turns {{ b.turning_age }}</span>{% endif %}</p>
+                    <p style="margin:4px 0 0;font-size:12px;color:#AD893E;font-family:Arial,sans-serif;font-weight:600;">
+                      {% if b.days_away == 0 %}Today{% elif b.days_away == 1 %}Tomorrow{% else %}In {{ b.days_away }} days{% endif %}{% if b.phone %} <span style="color:#9b9b9b;font-weight:400;">· {{ b.phone }}</span>{% endif %}{% if b.email %} <span style="color:#9b9b9b;font-weight:400;">· {{ b.email }}</span>{% endif %}
+                    </p>
+                  </td>
+                </tr>
+                <tr><td style="height:8px;"></td></tr>
+                {% endfor %}
+              </table>
+            </td>
+          </tr>
+          {% endif %}
+
+          <!-- Pete's prompt for next week -->
+          <tr>
+            <td style="padding:24px 40px 16px;">
+              <p style="font-size:11px;letter-spacing:0.2em;color:#AD893E;text-transform:uppercase;margin:0 0 8px;font-family:Arial,sans-serif;">Plan for next week</p>
+              <p style="margin:0;font-size:16px;line-height:1.7;color:#2C2410;">{{ pete_prompt }}</p>
+            </td>
+          </tr>
+
+          <!-- CTA -->
+          <tr>
+            <td style="padding:24px 40px 36px;" align="left">
+              <a href="{{ app_url }}/app?tab=Relationships" style="display:inline-block;background:#DC143C;color:#ffffff;padding:14px 32px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;font-family:Arial,sans-serif;">
+                Open today's roster
+              </a>
+            </td>
+          </tr>
+
+          <!-- Sign-off -->
+          <tr>
+            <td style="padding:0 40px 36px;">
+              <p style="margin:0;font-size:16px;line-height:1.6;color:#2C2410;">Pete</p>
+              <p style="margin:8px 0 0;font-size:12px;color:#9b9b9b;">Author of <em>UP</em>. Decades helping people and teams do their most focused work.</p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:18px 40px;border-top:1px solid #E8D4A0;background:#FDFAF4;">
+              <p style="margin:0;font-size:11px;color:#9b9b9b;line-height:1.6;font-family:Arial,sans-serif;text-align:center;">
+                Friday-morning relationship health check, sent because you opted in.
+                <a href="{{ app_url }}/preferences" style="color:#AD893E;text-decoration:underline;">Adjust your email preferences</a>.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

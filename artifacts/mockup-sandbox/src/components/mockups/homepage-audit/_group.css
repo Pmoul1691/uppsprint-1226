@@ -1,0 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap');
+
+.homepage-audit {
+  --brand-word: #c15e5f;
+  --accent: #ae4f56;
+  --accent-hover: #8f4148;
+  --accent-rgb: 174 79 86;
+  --accent-dim: rgb(174 79 86 / 0.14);
+  --action-text: #f8fbfb;
+  --warm-momentum: #c15e5f;
+  --warm-complete: #6f9698;
+  --ink: #24323a;
+  --surface: #f8fbfb;
+  --section-tint: #dce9eb;
+  --marketing-card: #f8fbfb;
+  --marketing-crimson: #c15e5f;
+  --marketing-crimson-dark: #98484e;
+  --bg-primary: #eaf1f2;
+  --bg-white: #eaf1f2;
+  --bg-dark: #27383f;
+  --text-primary: #24323a;
+  --text-secondary: #53666d;
+  --text-light: #809298;
+  --border-light: #c4d6d9;
+  --shadow-sm: 0 1px 2px rgb(36 50 58 / .04), 0 10px 28px rgb(76 104 110 / .08);
+  --shadow-md: 0 4px 16px -2px rgb(36 50 58 / .08), 0 2px 6px -1px rgb(36 50 58 / .05);
+  --shadow-lg: 0 12px 32px -4px rgb(36 50 58 / .10), 0 6px 14px -3px rgb(36 50 58 / .06);
+  --shadow-cta: 0 18px 30px -16px rgb(174 79 86 / .28);
+  --shadow-momentum: 0 16px 34px -18px rgb(193 94 95 / .3);
+  font-family: "DM Sans", "Geist", Inter, system-ui, sans-serif;
+}
+
+.homepage-audit .brand-word { color: var(--brand-word); }
+.homepage-audit .landing-hero-proof { background: var(--bg-dark); }
+.homepage-audit .landing-day-journey { isolation: isolate; }
+.homepage-audit .landing-day-journey::before {
+  content: ""; position: absolute; z-index: -1; top: 11rem; bottom: 2rem; left: 1.15rem; width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--accent), var(--border-light), transparent); opacity: .48;
+}
+.homepage-audit .journey-card { position: relative; }
+.homepage-audit .journey-card::before {
+  content: ""; position: absolute; top: 1.5rem; left: .75rem; width: .75rem; height: .75rem;
+  border: 2px solid var(--accent); border-radius: 50%; background: var(--bg-primary);
+}
+.homepage-audit summary::-webkit-details-marker { display: none; }
+@media (min-width: 640px) {
+  .homepage-audit .landing-day-journey::before { left: 1.5rem; }
+  .homepage-audit .journey-card::before { left: 1.125rem; }
+}
+@media (min-width: 1024px) {
+  .homepage-audit .landing-day-journey::before { left: 1.75rem; }
+  .homepage-audit .journey-card::before { left: 1.375rem; }
+}

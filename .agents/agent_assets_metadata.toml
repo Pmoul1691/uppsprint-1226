@@ -1,0 +1,992 @@
+uploads = []
+
+[[generated]]
+id = "1EHw29aYAjt_fIihx_szu"
+uri = "file://artifacts/mockup-sandbox/src/components/mockups/ultradia-landing/assets/person-room-1.png"
+type = "image"
+title = "coworker one"
+
+[[generated]]
+id = "iRjj3VmXL3VUBlEegb5zB"
+uri = "file://artifacts/mockup-sandbox/src/components/mockups/ultradia-landing/assets/person-room-2.png"
+type = "image"
+title = "coworker two"
+
+[[generated]]
+id = "p7B-RhGWJ3wkGE1Z1xC8q"
+uri = "file://artifacts/mockup-sandbox/src/components/mockups/ultradia-landing/assets/person-room-3.png"
+type = "image"
+title = "coworker three"
+
+[[generated]]
+id = "1xpQTr1nQd5QcIN7orHSv"
+uri = "file://artifacts/mockup-sandbox/src/components/mockups/ultradia-landing/assets/person-room-4.png"
+type = "image"
+title = "coworker four"
+
+[[generated]]
+id = "z-RYiIx-I4AHYxTNFIvHe"
+uri = "file://artifacts/mockup-sandbox/src/components/mockups/ultradia-landing/assets/person-avatar-1.png"
+type = "image"
+title = "avatar one"
+
+[[generated]]
+id = "MPxGJTq36Rk6GH0QLeiYf"
+uri = "file://artifacts/mockup-sandbox/src/components/mockups/ultradia-landing/assets/person-avatar-2.png"
+type = "image"
+title = "avatar two"
+
+[[generated]]
+id = "XW4FJGmGbidSoN3lmpXxa"
+uri = "file://artifacts/mockup-sandbox/src/components/mockups/ultradia-landing/assets/person-avatar-3.png"
+type = "image"
+title = "avatar three"
+
+[[generated]]
+id = "yUO2lirJWpJam-7jl4rxZ"
+uri = "file://artifacts/mockup-sandbox/public/images/electric-hero.png"
+type = "image"
+title = "Abstract electric neon glow waves"
+
+[[generated]]
+id = "k7clIVMxeKwJUNE6T7k3H"
+uri = "file://artifacts/mockup-sandbox/public/images/electric-focus.png"
+type = "image"
+title = "Electric clock focus timer"
+
+[[generated]]
+id = "R1LuTu5YiDenlIqqP65zI"
+uri = "file://artifacts/mockup-sandbox/public/images/kinetic-hero.png"
+type = "image"
+title = "Abstract kinetic speed lines"
+
+[[generated]]
+id = "mN48HoXSfT2eVpRck0tk1"
+uri = "file://artifacts/mockup-sandbox/public/images/maximalist-hero.png"
+type = "image"
+title = "Abstract geometric maximalist background"
+
+[[generated]]
+id = "JNL0MpCqrLNbB_BbZzv7P"
+uri = "file://artifacts/mockup-sandbox/public/images/maximalist-sticker-1.png"
+type = "image"
+title = "Pop art sticker saying 90 MIN"
+
+[[generated]]
+id = "5i-4zERg9ZkfBRlKGC80B"
+uri = "file://artifacts/mockup-sandbox/public/images/maximalist-room.png"
+type = "image"
+title = "Vibrant virtual coworking room"
+
+[[generated]]
+id = "81Roj4a8VyAJa1J6OBkFP"
+uri = "file://frontend/public/og-image.png"
+type = "image"
+title = "ultradia default og image"
+
+[[generated]]
+id = "6T10ptnkay3LJN2ccdFS-"
+uri = "file://frontend/public/og-home.png"
+type = "image"
+title = "ultradia home og image"
+
+[[generated]]
+id = "wxnRm159dr4wTb7q0uX6S"
+uri = "file://frontend/public/og-pricing.png"
+type = "image"
+title = "ultradia pricing og image"
+
+[[generated]]
+id = "atjgH0CSXBUi2xkNKkexp"
+uri = "file://frontend/public/og-comparison.png"
+type = "image"
+title = "ultradia comparison og card clean"
+
+[[generated]]
+id = "fosGZAvTCc7ccxuLNecRa"
+uri = "file://frontend/public/og-explainer.png"
+type = "image"
+title = "ultradia explainer cycle card"
+
+[[outputs]]
+id = "uKV10gP17im_XUIrhCiyK"
+uri = "file://exports/Ultradia-Product-Overview.pptx"
+type = "slides"
+title = "Ultradia — Product Overview (PowerPoint)"
+logical_id = "ea71720e-995a-4935-b807-8e39d65bf20d"
+
+[[outputs]]
+id = "yme-NrSXaBgOBdWU4uxIT"
+uri = "file://screenshots/ultradians-1-home.jpg"
+type = "image"
+title = "Home — Deep work, Together"
+logical_id = "4430e11c-f512-450a-b5f3-808885748e89"
+
+[[outputs]]
+id = "IRE_Jkv5Ze1AIyMhDhAp_"
+uri = "file://screenshots/ultradians-2-method.jpg"
+type = "image"
+title = "The Method — The Ultradian Method"
+logical_id = "52bdb7d1-ef67-456f-bbae-33563ec271a5"
+
+[[outputs]]
+id = "TrmdLM88ha512xKJF3797"
+uri = "file://screenshots/ultradians-3-features.jpg"
+type = "image"
+title = "Features — Make the work visible"
+logical_id = "26cd79eb-cf23-4501-b24c-12eae6e19536"
+
+[[outputs]]
+id = "Ir3zuua78_LHknft6BUR3"
+uri = "file://screenshots/ultradians-4-pricing.jpg"
+type = "image"
+title = "Pricing — $35/mo or $275/yr"
+logical_id = "6f8e6281-f361-4021-ac90-49a2e1b1d944"
+
+[[outputs]]
+id = "6iGN_5rUDeqWJIO5217sg"
+uri = "file://screenshots/ultradians-5-about.jpg"
+type = "image"
+title = "About — Peter Moulton, founder"
+logical_id = "d49231f4-fe6a-49be-9e6b-3ce2aadcb93c"
+
+[[outputs]]
+id = "qV2KrAnAEmPHhpdjWDwF_"
+uri = "file://screenshots/ultradians-6-community.jpg"
+type = "image"
+title = "Community — What a Circle looks like"
+logical_id = "43508228-79a3-4fc1-86a6-b2ced7fbf54a"
+
+[[outputs]]
+id = "QZhUQnWRdicnrehVE8LFf"
+uri = "file://exports/study-hall-room-mockup.jpg"
+type = "image"
+title = "Study Hall — live room demo (grey)"
+logical_id = "aafd3cea-dcd9-44bd-a9ea-23d6b5c46d21"
+
+[[outputs]]
+id = "hVsntRstb3T-PY1H5mCQO"
+uri = "file://docs/brand-standards.md"
+type = "text"
+title = "Ultradia Brand Standards"
+logical_id = "f86595d2-c608-4ade-a36c-761c0bdd6367"
+
+[[outputs]]
+id = "xqR1hs1DKL3kE9bsahEeM"
+uri = "file://screenshots/focus-buttons.jpg"
+type = "image"
+title = "“What’s next” centered, rest left-aligned"
+logical_id = "ccee4836-3d81-487b-ae3f-5c98f9d52e73"
+
+[[outputs]]
+id = "GpMDe_z8TU5Y1cq87LWSN"
+uri = "file://screenshots/focus-buttons-centered.jpg"
+type = "image"
+title = "Centered card (aligns with the buttons)"
+logical_id = "b7785973-8044-494d-8003-b7fb3c3996ca"
+
+[[outputs]]
+id = "WhRyszAU3usSEnstSBt07"
+uri = "file://docs/ultradia-explainer-video-brief.md"
+type = "text"
+title = "Ultradia Animated Product-Tour Video Brief"
+logical_id = "3df7d36a-3d75-4dec-bf3b-9e8e86e5f6a9"
+
+[[outputs]]
+id = "5HAJtqHFtTMyA_IzeKTeC"
+uri = "file://screenshots/app-focus.jpg"
+type = "image"
+title = "Focus tab — warm theme"
+logical_id = "b92ec492-518e-44ff-9d33-c3779a67d569"
+
+[[outputs]]
+id = "_Eui_Hxc5xLzKc6EhdVjY"
+uri = "file://screenshots/app-dashboard.jpg"
+type = "image"
+title = "Dashboard / Results — warm theme"
+logical_id = "223e772e-5123-4bc0-accd-8e93be877001"
+
+[[outputs]]
+id = "k1bfozJUxYf1qP9THb9PY"
+uri = "file://screenshots/app-sprint-rooms.jpg"
+type = "image"
+title = "Sprint Rooms (Coworking) — warm theme"
+logical_id = "9a39b6b3-8607-4757-a6be-5fd824caaa42"
+
+[[outputs]]
+id = "2b3uulWJMYyMUZIuCayh_"
+uri = "file://screenshots/login.jpg"
+type = "image"
+title = "Ultradia login page (preview)"
+logical_id = "7844ed0f-1062-4b9f-a9ee-dfedfb0a8d72"
+
+[[outputs]]
+id = "xNv-Lpy37pOzg7TO0D-J1"
+uri = "file://screenshots/focus-dashboard.jpg"
+type = "image"
+title = "Focus page — Execution Statistics dashboard"
+logical_id = "11d8e9c1-0c29-4098-acac-ba1bba006f39"
+
+[[outputs]]
+id = "cm5PotG6cw06bgibuGReh"
+uri = "file://ultradia-chrome-extension.zip"
+type = "unspecified"
+title = "Ultradia Chrome Extension (Web Store upload)"
+logical_id = "8ed38483-21d8-4b7c-aa76-5ab6e45ae0f6"
+
+[[outputs]]
+id = "Jmd0wiEbBOqXQRksn-0rs"
+uri = "file://dist/ultradia-focus-sprints-v1.0.0.zip"
+type = "unspecified"
+title = "Ultradia — Focus Sprints (Chrome Web Store package)"
+logical_id = "da5ab58b-03d9-44d1-8de3-110602265e99"
+
+[[outputs]]
+id = "iYhQfGvLraeZ1xsqCQYcn"
+uri = "file://docs/exports/coaching-summary-ben-myers-2026-07-08.md"
+type = "text"
+title = "Coaching summary export — Ben Myers (2026-07-08)"
+description = "Markdown export of the single Coaching Summaries entry, saved for Pete's records before the feature was removed. Download and keep this copy — the file will be removed from the codebase since it contains client details."
+logical_id = "65498cd7-b8dd-44a7-8850-3907763f81a4"
+
+[[outputs]]
+id = "8Ba7g1xSo_6OM9ARZS3kg"
+uri = "file://exports/ultradia-results-full-page.png"
+type = "image"
+title = "Ultradia Results — Full Page"
+description = "A faithful 1600 × 3732 full-page capture of the current in-app Results view, including the expanded Accountability Score and all loaded Results sections."
+logical_id = "f205c4fd-8bc5-4537-8518-200ad01aec0c"
+
+[[outputs]]
+id = "MQJh_MtuLxQ34UhnpaAUk"
+uri = "file://exports/ultradia-results-highlights.png"
+type = "image"
+title = "Ultradia Results — Highlights"
+description = "A compact 1302 × 1472 faithful capture of the current Results UI, focused on the greeting, Accountability Score, streak and execution summary, Today's Progress, and Sprint Rhythm."
+logical_id = "039cc2fd-6111-4696-bec0-c040e5b98f37"
+
+[[outputs]]
+id = "HURyOEswettxZ4dep7cCg"
+uri = "file://exports/ultradia-results-account-demo.png"
+type = "image"
+title = "Ultradia Results — Account Demo"
+description = "Compact account-derived Results snapshot using Peter-specific demo data: 68 accountability score, 13 sprints, and 139 commitments, in the actual Results-page visual language."
+logical_id = "ceb419e5-25b6-4e85-8e20-9962b5aa989d"
+
+[[outputs]]
+id = "HmxtWpjwSzrtRrpOxDVvB"
+uri = "file://exports/ultradia-results-account-demo-expanded.png"
+type = "image"
+title = "Ultradia Results — Account Demo Expanded"
+description = "A 1600 × 1400 account-derived Results image with the real 68 score, coach note, plus focused summary cards for today's 2 planned sprints, +10 weekly momentum, and 13 sprints / 139 commitments in the bank."
+logical_id = "92f13ec1-f170-4640-a291-9aeae319ed57"
+
+[[outputs]]
+id = "tUnLUWVuT2mfRsOQAsltM"
+uri = "file://exports/auth-home-desktop.png"
+type = "image"
+title = "Current signed-in Home — desktop"
+description = "A real local preview capture of the authenticated Home screen using the demo account."
+logical_id = "3ef88c54-9bba-4f68-b2e1-c9c5bd5b6803"
+
+[[outputs]]
+id = "CmmS0f0Sz8C9Bb8WUSvxa"
+uri = "file://exports/auth-home-mobile.png"
+type = "image"
+title = "Current signed-in Home — mobile"
+description = "A real local preview capture of the authenticated Home screen at mobile width using the demo account."
+logical_id = "68c7d002-d007-414d-a92d-47c4ddcc5f3c"
+
+[[outputs]]
+id = "k3KCEgqYPUF_KJ_V3zfAf"
+uri = "file://exports/auth-home-redesign-desktop.png"
+type = "image"
+title = "Redesigned signed-in Home — desktop"
+description = "The authenticated Home after prioritizing one clear next move and compressing secondary actions and progress."
+logical_id = "fcc651a0-18a2-4d67-b1a6-e4a7c5adda2f"
+
+[[outputs]]
+id = "nWeQqsMGhZMwwJiO0Vs_j"
+uri = "file://exports/auth-home-redesign-mobile.png"
+type = "image"
+title = "Redesigned signed-in Home — mobile"
+description = "The same Home experience at mobile width, with the primary sprint action kept above the fold."
+logical_id = "18a17072-fccc-4fba-9545-871cfa3410ed"
+
+[[outputs]]
+id = "a-Acm5VUS_NdFqyxtb0ob"
+uri = "file://exports/auth-focus-redesign-desktop.png"
+type = "image"
+title = "Authenticated Focus — desktop"
+description = "Final desktop capture of the simplified daily-launch hierarchy."
+logical_id = "c511c32b-05f9-4f4b-93e1-be84afede48a"
+
+[[outputs]]
+id = "r1OKa7AV6yS4WJkx-VfAR"
+uri = "file://exports/auth-focus-redesign-mobile.png"
+type = "image"
+title = "Authenticated Focus — mobile"
+description = "Final mobile capture showing the Commitment-first flow without horizontal overflow."
+logical_id = "da73ac15-ba82-498f-b459-2de8aee57e59"
+
+[[outputs]]
+id = "9gaLemburmruiNJoUy4B3"
+uri = "file://exports/public-activity-baseline.png"
+type = "image"
+title = "Public activity stats preview"
+description = "Homepage aggregate activity strip verified at 348 Commitments, 105 Sprints, and 2 Circles."
+logical_id = "5497468f-3264-495e-afc1-8abbf303ec52"
+
+[[outputs]]
+id = "PQErQ1dUDaSingCvF8ivh"
+uri = "file://attached_assets/upsprint-logo-red-dots.png"
+type = "image"
+title = "UpSprint.io red-dot logo — PNG"
+description = "512×512 transparent PNG for uploading as the Google OAuth app logo."
+logical_id = "378f6acf-92a3-4822-8e7a-dd6ec2455737"
+
+[[outputs]]
+id = "Iz_dKIl-yYfonUx-ej9Z1"
+uri = "file://attached_assets/upsprint-logo-red-dots.svg"
+type = "image"
+title = "UpSprint.io red-dot logo — SVG"
+description = "Scalable vector version of the six-coral-dot UpSprint.io mark."
+logical_id = "976412ec-4270-45de-ad6c-047152ada8fd"
+
+[[outputs]]
+id = "DkIC4TnDe-5mVdk1P922S"
+uri = "file://attached_assets/timer_enhanced_43-27.png"
+type = "image"
+title = "Enhanced timer — 43:27"
+description = "Edited screenshot with a 43:27 timer, a progress marker dot, and an accentuated 15-minute recovery segment."
+logical_id = "498ffc7b-ed10-4c25-80b2-fd03b5549218"
+
+[[outputs]]
+id = "_wkXI_pECIlReLsGkn9a7"
+uri = "file://email-assets/upsprint-75-day-feature-screenshots.zip"
+type = "unspecified"
+title = "Updated UpSprint Email Assets"
+description = "The complete screenshot package, now including the supplied UpSprint logo in SVG and PNG formats."
+logical_id = "5f46518b-f664-40ee-a821-6c7e8e0b7af0"
+content_hash = "sha256:0bfb6508a2f4c313d1e1febb70ed10547a22f1467d17367a68caf96686d6a525"
+size = 407146
+mtime_ms = 1788964528456
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/5f46518b-f664-40ee-a821-6c7e8e0b7af0/f0d25793-ece4-407b-b57b-d9f76734cb42"
+storage_version_token = "1788964538230166"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "zFOUNqhYtcbYSoV9WrHUY"
+uri = "file://email-assets/75-day-update/01-upsprint-new-name.png"
+type = "image"
+title = "UpSprint.io New Name"
+description = "Public homepage image introducing the UpSprint.io brand."
+logical_id = "189e8030-c6bb-4a2e-8599-be9b28519477"
+content_hash = "sha256:b4b2ba79dbda1c0f5a24c7a2134207aeb678e3861c24f2b1f3803be8afa96d03"
+size = 78424
+mtime_ms = 1788964398100
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/189e8030-c6bb-4a2e-8599-be9b28519477/469a5519-a8ef-4043-b149-23d5b74e0938"
+storage_version_token = "1788964492878119"
+content_type = "image/png"
+
+[[outputs]]
+id = "v9ff29g4DEplSwi84qnbp"
+uri = "file://email-assets/75-day-update/02-today-focus.png"
+type = "image"
+title = "Today Focus Experience"
+description = "The redesigned Today screen highlighting the member’s next focused move."
+logical_id = "f00c7fd9-83bb-4106-a8e8-1899db4d21c7"
+content_hash = "sha256:64f8d366f9f4102c7cdf22d1b77eddce0a03ee77240d1a432e8fc6856f95383f"
+size = 100917
+mtime_ms = 1788964403028
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/f00c7fd9-83bb-4106-a8e8-1899db4d21c7/52f235e9-4ee5-43e0-bb19-e2a5d311cf36"
+storage_version_token = "1788964493723087"
+content_type = "image/png"
+
+[[outputs]]
+id = "cfe7-r0TJcyV2ZGzuL381"
+uri = "file://email-assets/75-day-update/03-commitments.png"
+type = "image"
+title = "Commitments"
+description = "A clear view of Commitments organized into focused Sprints."
+logical_id = "174f6019-b499-4a31-aee2-5199ae87856b"
+content_hash = "sha256:0679e84b70091f53f4a0236251efa07e16ddfb4e6ad4705fa9a090d06ebe976d"
+size = 52679
+mtime_ms = 1788964481948
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/174f6019-b499-4a31-aee2-5199ae87856b/97afd7f7-20db-43df-bfcf-2ffd30c9efdc"
+storage_version_token = "1788964494444218"
+content_type = "image/png"
+
+[[outputs]]
+id = "ur4yTjRBRW46VREaacxFd"
+uri = "file://email-assets/75-day-update/04-live-rooms.png"
+type = "image"
+title = "Always-On Live Rooms"
+description = "Drop-in focus rooms available throughout the day."
+logical_id = "72cbc373-38e8-45c1-8bc2-fac4002129c7"
+content_hash = "sha256:8c0073d2b677a80b106f07cc1b8d655ea72c18980b805a0753ec933b935a5b9e"
+size = 92839
+mtime_ms = 1788964410716
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/72cbc373-38e8-45c1-8bc2-fac4002129c7/47dd7332-70e6-4eab-aec7-87e690c1c38b"
+storage_version_token = "1788964495579614"
+content_type = "image/png"
+
+[[outputs]]
+id = "ePaCW6vL9nCUOmy0lrxYj"
+uri = "file://email-assets/75-day-update/05-member-messages.png"
+type = "image"
+title = "Private Member Messages"
+description = "A privacy-safe example of encouragement between members."
+logical_id = "b32c4930-9940-4f68-8f85-169f1573c315"
+content_hash = "sha256:da199c21d5cc1602a78ebcd2f283a2dbfc45cf57a6f7d52de33ed9307bf4a68a"
+size = 55551
+mtime_ms = 1788964482028
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/b32c4930-9940-4f68-8f85-169f1573c315/22811ed7-5870-4cd5-b1bd-e0ac9a3ce33b"
+storage_version_token = "1788964496321794"
+content_type = "image/png"
+
+[[outputs]]
+id = "B9-dnxCgpTSIF_0WEHNa7"
+uri = "file://email-assets/75-day-update/00-upsprint-logo.svg"
+type = "image"
+title = "UpSprint Email Logo — SVG"
+description = "The supplied master logo, added to the email asset set."
+logical_id = "884b713a-a90e-4e6b-a519-6bac3338ec71"
+content_hash = "sha256:69b84dc504b545423857cf79aff89459531f167a6cd8d9e90e25c79ba3a62cef"
+size = 448
+mtime_ms = 1788964520956
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/884b713a-a90e-4e6b-a519-6bac3338ec71/628691da-1224-4e2c-8cb8-4ac2a864eecf"
+storage_version_token = "1788964536430839"
+content_type = "image/svg+xml"
+
+[[outputs]]
+id = "mEfwzgHdVQXJ-YybBJbOO"
+uri = "file://email-assets/75-day-update/00-upsprint-logo-email.png"
+type = "image"
+title = "UpSprint Email Logo — PNG"
+description = "A transparent 240×240 PNG for reliable rendering across email clients."
+logical_id = "6e3814ad-9d01-4e1e-a805-2cc40581c5e8"
+content_hash = "sha256:0cd4529c027c4fd628b5b582570c4729d03b04768cf113603db489e7d8f15189"
+size = 45345
+mtime_ms = 1788964528428
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/6e3814ad-9d01-4e1e-a805-2cc40581c5e8/04700359-c85e-479a-9cf9-08b102416181"
+storage_version_token = "1788964537166751"
+content_type = "image/png"
+
+[[outputs]]
+id = "5MkC1IiripRp3ngkIcCL-"
+uri = "file://email-assets/upsprint-75-day-update-final/email.html"
+type = "html"
+title = "UpSprint 75-Day Update Email"
+description = "Open the full HTML email preview. This is a preview only and does not send anything."
+logical_id = "2264044c-9b8f-4c30-b7df-9461f3226aec"
+content_hash = "sha256:888f02fddcc60a934f8e1ed17814aa4157f418bf83c1f327e1b6c6c73b4a416b"
+size = 8010
+mtime_ms = 1788967514672
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/2264044c-9b8f-4c30-b7df-9461f3226aec/94d41bd8-9b42-4782-bcc1-54b2d321ecea"
+storage_version_token = "1788975055336753"
+content_type = "text/html"
+
+[[outputs]]
+id = "cnQ6TKnupkIAagegU73f5"
+uri = "file://reports/upsprint-pivot-mentor-report.pdf"
+type = "pdf"
+title = "UpSprint Pivot Report · PDF"
+description = "14-page mentor discussion report covering customer discovery, current-build fit, journey maps, gaps, pilot measurement, risks, and recommended scope."
+logical_id = "56a070be-c66e-4ee3-bb62-030a750596e4"
+content_hash = "sha256:26a8a5907d88c7ae02885b3d95863fd63f7ca66161a189a8b8355a2893b5de56"
+size = 249303
+mtime_ms = 1791414100024
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/56a070be-c66e-4ee3-bb62-030a750596e4/910337e0-f1b8-492c-862d-1f6c75934305"
+storage_version_token = "1791414129330674"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "KHMTC-i4Nc90LKf8fkjHz"
+uri = "file://reports/upsprint-pivot-mentor-report.docx"
+type = "word_document"
+title = "UpSprint Pivot Report · Editable Word"
+description = "Editable version of the complete report for mentor comments, revisions, and discussion notes."
+logical_id = "bae4f0bd-af8f-46db-ae1f-8f052f1418dc"
+content_hash = "sha256:774d1cccd24f43bfbd8da7dca4af5e4db66830da6a1e132c77e29a1a9f9e170b"
+size = 51785
+mtime_ms = 1791414096164
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/bae4f0bd-af8f-46db-ae1f-8f052f1418dc/d3ddc1f4-4461-4c69-a49a-ab56daef37bb"
+storage_version_token = "1791414130080503"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "-MfN_3PMK1YMV9fYrNugg"
+uri = "file://exports/upsprint-member-walkthrough.html"
+type = "html"
+title = "UpSprint current-member walkthrough"
+description = "A printable 15 to 20 minute session script, observation sheet, and one-week/six-week follow-up questions for current members."
+logical_id = "2a3658c0-c84b-46ea-b253-35d68da4e587"
+content_hash = "sha256:a9af255736a22aaa44a6279e5cc227670b84d6430ffde844034bc4a5c3b3344e"
+size = 6991
+mtime_ms = 1792503453698
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/2a3658c0-c84b-46ea-b253-35d68da4e587/ad4380b4-9ded-4da6-bd07-c960d1276660"
+storage_version_token = "1792503851954754"
+content_type = "text/html"
+
+[[outputs]]
+id = "ge0GnhJl-DEzE6qCMvWCg"
+uri = "file://reports/upsprint-change-order-review.html"
+type = "html"
+title = "UpSprint change order: full review"
+description = "All nine parts, every changed file grouped by part, verification results and outstanding test failures."
+logical_id = "23e53fa5-ea9a-4578-a94f-f3ebd4293892"
+content_hash = "sha256:67ffab26f884cb4cbf3cccf262e5f921bdfeb2d77bb26147d02ce938949018a1"
+size = 13645
+mtime_ms = 1793138950363
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/23e53fa5-ea9a-4578-a94f-f3ebd4293892/57d72bc7-8f60-4507-94d7-ba4849ccb2aa"
+storage_version_token = "1793138951241227"
+content_type = "text/html"
+
+[[outputs]]
+id = "l8lr7bQrMta1ansjqs_gH"
+uri = "file://reports/upsprint-journey-verification.html"
+type = "html"
+title = "UpSprint journey review and member session guide"
+description = "Verified changes, test results and limits, plus a 15-minute usability session and observation sheet."
+logical_id = "40d2301e-5bdb-4c1e-864b-25d4ef240a54"
+content_hash = "sha256:76cbc0310cd50fdc31b320d462c80ba5942b2481ebfb23fd409777ab4e803a62"
+size = 11251
+mtime_ms = 1793144670895
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/40d2301e-5bdb-4c1e-864b-25d4ef240a54/2229be80-7b94-47d1-b3ea-6859fecf2258"
+storage_version_token = "1793144719130340"
+content_type = "text/html"
+
+[[outputs]]
+id = "Z_ZIoqLRJsdzFZRnb8rmv"
+uri = "file://docs/stage2-verification.md"
+type = "text"
+title = "Stage 2 verification report"
+description = "Completed fixes, full test totals, remaining failures, preview-only five-minute Sprint instructions, and verification limits."
+logical_id = "9346ee3a-8e31-4ba9-ac6c-fc84d5db1d6f"
+content_hash = "sha256:2c420280a9ba88555f35242065ac7b56c4d3a7ac730b40d89129683bb9f3fbd3"
+size = 10303
+mtime_ms = 1793373303506
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/9346ee3a-8e31-4ba9-ac6c-fc84d5db1d6f/02e3443c-7d78-4fe3-9fe9-b8d934b61085"
+storage_version_token = "1793373309556487"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "zeiBGQXDFpigGImxuxhtT"
+uri = "file://docs/retention-message-inventory.md"
+type = "text"
+title = "Automated message inventory"
+description = "Every message type found, existing versus new logging, matching rules, and known limitations."
+logical_id = "6c2af7fc-c399-4b92-97ee-244cacfb079c"
+content_hash = "sha256:58748e69077df7cb25bdfe54014fa4e63ef0182e985ba56b850bdf8fa14877b8"
+size = 11005
+mtime_ms = 1795284223052
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/6c2af7fc-c399-4b92-97ee-244cacfb079c/3661d15d-ecc2-4ce0-9588-dd3640c8faab"
+storage_version_token = "1795284284422054"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "EVxrM2PFJ0wUqag06Rm97"
+uri = "file://generated-artifacts/stage1/shared-foundation-review.html"
+type = "html"
+title = "Stage 1 shared design review"
+description = "20 desktop and phone captures, test results, brand colors and remaining work. Member views use local fixtures, not live Fulton Grace accounts."
+logical_id = "4af9e237-7706-448a-b84e-b21add81a51d"
+content_hash = "sha256:c2519722437ad1f57121af9b15a11d4d073db0d65aca878259e560db2c42749d"
+size = 3265319
+mtime_ms = 1795976818731
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/4af9e237-7706-448a-b84e-b21add81a51d/9ef8007a-75cd-4749-8003-929c3ed6ad7f"
+storage_version_token = "1795976943606002"
+content_type = "text/html"
+
+[[outputs]]
+id = "3bn4wz0RHVqf9_EAbj0co"
+uri = "file://generated-artifacts/stage2-sober/sober-founders-review.html"
+type = "html"
+title = "Sober Founders: shared design review"
+description = "Desktop and 390px screenshots for entry, Today, timer, Results, Room and sign-in, with test results and live-service limits."
+logical_id = "e01cee18-8ad9-487c-9bb1-1ea1672ba499"
+content_hash = "sha256:f37847133ffcbaadd3f18250bc28b2957e03c98f40f493956ec1587ec077f9a3"
+size = 1542069
+mtime_ms = 1795978601001
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/e01cee18-8ad9-487c-9bb1-1ea1672ba499/db15b98d-9ec8-49c8-bc54-5e332012082f"
+storage_version_token = "1795978619647477"
+content_type = "text/html"
+
+[[outputs]]
+id = "MSSf08WEoGJp2yCcVFhWi"
+uri = "file://generated-artifacts/stage3-oneday/oneday-review.html"
+type = "html"
+title = "Updated OneDay shared design review"
+description = "Corrected desktop and phone screenshots, retained optional focus check-in, main-host workspace navigation, final regression results and live-service testing limits."
+logical_id = "ec177c17-caec-4e8b-bec4-128242a13338"
+content_hash = "sha256:89bdbb0bcabdb3aea443d674f6e8e8f390de6fce7e5eefdb197e3a09b2a70cc4"
+size = 604991
+mtime_ms = 1795981423718
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/ec177c17-caec-4e8b-bec4-128242a13338/c37c30a8-a1ac-4fa1-a842-8de53b1a776b"
+storage_version_token = "1795981443812457"
+content_type = "text/html"
+
+[[outputs]]
+id = "tMINuAMz4u05wmUr2ixDc"
+uri = "file://generated-artifacts/stage4-fulton-grace/fulton-grace-review.html"
+type = "html"
+title = "Fulton Grace Focus: Stage 4 review"
+description = "Desktop and phone screenshots, passing test results and local-media verification limits. Workspace only, not published."
+logical_id = "25af41d0-c2e6-4b68-a5d5-6806f7f28ded"
+content_hash = "sha256:0ab5ebb077212e8d166e58474922fe9b6f53d8805456e8ffd6bd5ec5956a1e37"
+size = 2623039
+mtime_ms = 1795985145964
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/25af41d0-c2e6-4b68-a5d5-6806f7f28ded/38d09c50-703b-4828-8987-546a882af3f6"
+storage_version_token = "1795985169852611"
+content_type = "text/html"
+
+[[outputs]]
+id = "i4o2XJBc565jlkubvPXjQ"
+uri = "file://generated-artifacts/demo-readiness/review.html"
+type = "html"
+title = "Four-site demo readiness review"
+description = "40 desktop and phone screenshots, test results, final accent colors and verification limits. Workspace only. Nothing published."
+logical_id = "9267165b-810d-49c6-8b56-356199558961"
+content_hash = "sha256:1746618ce468fb3a998ea3b3b6825d7645d88ec462332acafd53445eacdeaf0a"
+size = 20091651
+mtime_ms = 1795998811374
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/9267165b-810d-49c6-8b56-356199558961/e4731d28-2446-49e7-9d9f-63c572ba487b"
+storage_version_token = "1795999009640125"
+content_type = "text/html"
+
+[[outputs]]
+id = "rZzsrUw0lQxayJFSo0rOf"
+uri = "file://generated-artifacts/fg-homepage-restore/homepage-1280.png"
+type = "image"
+title = "Fulton Grace homepage at 1280px"
+description = "Restored signed-out homepage in the workspace. Not published."
+logical_id = "42331e1b-4adb-41d5-b9ce-cb3235feb4b1"
+content_hash = "sha256:06201aafe3e4b39e339e688a48be434d484d0ed2cee74f4e3f1a335713f28e0f"
+size = 189084
+mtime_ms = 1796001260182
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/42331e1b-4adb-41d5-b9ce-cb3235feb4b1/f8108639-f431-4aee-8fae-9013584e2c62"
+storage_version_token = "1796001890563850"
+content_type = "image/png"
+
+[[outputs]]
+id = "_YHLNDg4r0ZgAac-mg917"
+uri = "file://generated-artifacts/fg-homepage-restore/homepage-390.png"
+type = "image"
+title = "Fulton Grace homepage at 390px"
+description = "Phone-width review of the restored previews, page copy and footer. Not published."
+logical_id = "e780e07d-1051-44cc-85b4-08b4c3e86450"
+content_hash = "sha256:90d64b033454dc99fef358077b87a36ea643c6195493c9df1715857be7f4019f"
+size = 183501
+mtime_ms = 1796001262566
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/e780e07d-1051-44cc-85b4-08b4c3e86450/4087a008-d88b-4c70-b14c-5e708458e23d"
+storage_version_token = "1796001891390051"
+content_type = "image/png"
+
+[[outputs]]
+id = "Cw_Ms04uXAuZCdddAYxmx"
+uri = "file://generated-artifacts/homepage-hero-copy/review.html"
+type = "html"
+title = "Review the three updated homepage heroes"
+description = "Six signed-out workspace screenshots at 1280px and 390px. New hero copy only, with Fulton Grace unchanged. Not published."
+logical_id = "ae464bd2-c0e4-44b4-90bf-e66fbb544f7c"
+content_hash = "sha256:c61d4ee748f3472a236f662274eae52fc3463b76a91b01c7986498cee66ab40c"
+size = 713719
+mtime_ms = 1796004060177
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/ae464bd2-c0e4-44b4-90bf-e66fbb544f7c/b4fdb311-4c9e-4700-84e9-4cc5ab9c6f47"
+storage_version_token = "1796004273600728"
+content_type = "text/html"
+
+[[outputs]]
+id = "k75a5ocQYdeREPxH_M4qy"
+uri = "file://generated-artifacts/fg-dark-hero/hero-1280.png"
+type = "image"
+title = "Fulton Grace dark hero preview at 1280px"
+description = "Unpublished workspace preview. Navy card, blue agent tiles, white text and the unchanged sample caption."
+logical_id = "39357ae4-283e-4a85-8220-d1d682512c47"
+content_hash = "sha256:b4042057b1b83872f52d1d64903698847082dd0590212fd19f3e57e2fbba2ed2"
+size = 37614
+mtime_ms = 1796006098654
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/39357ae4-283e-4a85-8220-d1d682512c47/cb04344b-fb04-4461-bcba-73300ab46349"
+storage_version_token = "1796006160694852"
+content_type = "image/png"
+
+[[outputs]]
+id = "aH-voAXNcRFX-5ONt9ARM"
+uri = "file://generated-artifacts/fg-dark-hero/hero-390.png"
+type = "image"
+title = "Fulton Grace dark hero preview at 390px"
+description = "Unpublished phone-width preview. No horizontal overflow; all preview text meets AA contrast."
+logical_id = "839a2c71-b9d1-4fbe-861b-8d1cd8c762fe"
+content_hash = "sha256:87833ada598393072fa72e5b405cd2c4fa7109a3c3cc09a1d71ffc714f84a24e"
+size = 35202
+mtime_ms = 1796006101932
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/839a2c71-b9d1-4fbe-861b-8d1cd8c762fe/cb915799-4159-4137-a829-518a1ba1c78b"
+storage_version_token = "1796006161275160"
+content_type = "image/png"
+
+[[outputs]]
+id = "Ibcd8Ps_BuUAdG3h6cVte"
+uri = "file://generated-artifacts/dark-live-rooms/review.html"
+type = "html"
+title = "Dark Sprint Rooms: all four sites"
+description = "16 workspace screenshots: solo and two participants at 1280px and 390px on UpSprint, OneDay, Sober Founders and Fulton Grace Focus. Synthetic media, not a live-device test."
+logical_id = "7c6373e1-e317-4526-b34a-11f9bf35bf63"
+content_hash = "sha256:43e810d96dc531f7091454dc5822c1d79680fd632c2d994a49b7c53ea5e38fe3"
+size = 1731577
+mtime_ms = 1796009987527
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/7c6373e1-e317-4526-b34a-11f9bf35bf63/1a049fd5-a0ea-4483-902e-3ca24e02fe23"
+storage_version_token = "1796010091235700"
+content_type = "text/html"
+
+[[outputs]]
+id = "oZL24Kd68xLXF7AmXbN2i"
+uri = "file://generated-artifacts/whats-next-fix/recovery-1280.png"
+type = "image"
+title = "Fulton Grace Today: desktop recovery selection"
+description = "Production build at 1280px. The new selection appears in the dial and Working on line while the saved Sprint keeps its original title."
+logical_id = "246d3912-7d2e-4150-b9df-82967c954be0"
+content_hash = "sha256:aa2d0c64151eedb6b79e1c32d0ee2defab40a2ca8f42fd7d15b449a55421b19f"
+size = 177809
+mtime_ms = 1796049184277
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/246d3912-7d2e-4150-b9df-82967c954be0/297706ae-8251-4655-b250-6eb752f2335a"
+storage_version_token = "1796049241955205"
+content_type = "image/png"
+
+[[outputs]]
+id = "xWcCa7N4U8FnCDA7NJtXz"
+uri = "file://generated-artifacts/whats-next-fix/recovery-390.png"
+type = "image"
+title = "Fulton Grace Today: phone recovery selection"
+description = "Production build at 390px, using a disposable signed-in Fulton Grace account and real local API."
+logical_id = "93fd79f0-f103-46aa-842d-0cdf3191d7d2"
+content_hash = "sha256:3dbe6bac048e6e1931fd373180f719a677d4d2d36fb26643f693a398ee4b4e03"
+size = 163743
+mtime_ms = 1796049192209
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/93fd79f0-f103-46aa-842d-0cdf3191d7d2/ab746971-073c-4036-8b47-b0ff6fb61fa3"
+storage_version_token = "1796049242677762"
+content_type = "image/png"
+
+[[outputs]]
+id = "dkxyYD4RjccTPMs5K4UR_"
+uri = "file://generated-artifacts/wide-today/idle-fultongrace-1440.png"
+type = "image"
+title = "Fulton Grace: red What’s next at 1440px"
+description = "Updated built-app screenshot. Start Sprint stays blue; What’s next is coral with white text and its visible keyboard-focus outline."
+logical_id = "035c9946-e7b8-4e5a-abba-b9242ab0b088"
+content_hash = "sha256:5a8cccbe044c8a3120a1268786425bc9fcdbdbd835fc68296b3b665282fe38e1"
+size = 164601
+mtime_ms = 1796050961100
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/035c9946-e7b8-4e5a-abba-b9242ab0b088/a88ad837-9aed-4801-9c1a-a54b54d7ec69"
+storage_version_token = "1796051038943943"
+content_type = "image/png"
+
+[[outputs]]
+id = "uoJsu6hmI74VjKfe18wYa"
+uri = "file://generated-artifacts/wide-today/idle-upsprint-1440.png"
+type = "image"
+title = "UpSprint: red What’s next at 1440px"
+description = "Updated two-column Today with the same accessible red action."
+logical_id = "ee5d071e-7577-498d-b6d6-373b45d63a85"
+content_hash = "sha256:d69171710f1ea1b48b32df1021d5019a98c8fa58c6b548d8dc57a33ab5085bba"
+size = 165463
+mtime_ms = 1796050974752
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/ee5d071e-7577-498d-b6d6-373b45d63a85/cebae7ce-baac-4029-a070-42640a86d5b8"
+storage_version_token = "1796051040477732"
+content_type = "image/png"
+
+[[outputs]]
+id = "S-FiemNy118czlG5O322r"
+uri = "file://generated-artifacts/wide-today/idle-fultongrace-390.png"
+type = "image"
+title = "Fulton Grace: red What’s next at 390px"
+description = "Full-width, 48px-high button in the unchanged single-column phone layout. Disposable test account."
+logical_id = "66a3312b-d12e-4761-a56b-6098429c40e4"
+content_hash = "sha256:f95ba889627d2a1b1c637841e7f659c0dea5cf8410b80c9161aefbd8bccde932"
+size = 150085
+mtime_ms = 1796050968673
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/66a3312b-d12e-4761-a56b-6098429c40e4/0209f854-2de5-490c-b21e-37deaa802f7e"
+storage_version_token = "1796051039685056"
+content_type = "image/png"
+
+[[outputs]]
+id = "qnFTcqaCcxGLGxgbGw8GD"
+uri = "file://generated-artifacts/wide-today/idle-upsprint-390.png"
+type = "image"
+title = "UpSprint: red What’s next at 390px"
+description = "Updated phone screenshot with the same coral button and white text."
+logical_id = "2dec2a91-5637-473c-a279-7060a479806b"
+content_hash = "sha256:80a13ebb1cc6cc1d3155e138dd75dd62ee02f568eb231acc10b79f3161a818dd"
+size = 154859
+mtime_ms = 1796050980576
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/2dec2a91-5637-473c-a279-7060a479806b/dd3143f7-3d28-4062-9f83-16cc1876af75"
+storage_version_token = "1796051041290666"
+content_type = "image/png"
+
+[[outputs]]
+id = "8_Nlt0up27A53pVgNCsFG"
+uri = "file://generated-artifacts/tasks-default-google/fulton-grace-1440.png"
+type = "image"
+title = "Fulton Grace Google default at 1440px"
+description = "Built-app test with mocked Google Tasks. My Tasks is selected by default; linked rows carry the Google Tasks tag. The note demonstrates a deliberately simulated Google failure."
+logical_id = "00bb6530-40f6-4d46-8203-d7f8e205780f"
+content_hash = "sha256:308c3fa5d92088e020afcbb07f370346ee75353bb884546a74aeb1ac66507dd2"
+size = 182238
+mtime_ms = 1796053208081
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/00bb6530-40f6-4d46-8203-d7f8e205780f/5d01c487-2fa5-4374-8d24-65b197165765"
+storage_version_token = "1796053403727658"
+content_type = "image/png"
+
+[[outputs]]
+id = "Z7cV3XPKfokNdHOpFc27c"
+uri = "file://generated-artifacts/tasks-default-google/fulton-grace-390.png"
+type = "image"
+title = "Fulton Grace Google default at 390px"
+description = "Phone-width built-app check, including the Google destination, immediate linked rows and safe local fallback. Mocked Google connection, not a live provider write."
+logical_id = "f43172cf-8ed7-4525-b0f7-1bdfdd92b732"
+content_hash = "sha256:6dd52b37ad25cd1d3ee26576f45f97891ec6ea99a1191bf7ed5517f8a422fd7c"
+size = 170129
+mtime_ms = 1796053212629
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/f43172cf-8ed7-4525-b0f7-1bdfdd92b732/0d5365ca-b506-46f5-915e-4c679ea54c17"
+storage_version_token = "1796053404513937"
+content_type = "image/png"
+
+[[outputs]]
+id = "Fg3JTmAUiEyV-LXoNXvva"
+uri = "file://generated-artifacts/meet-room-audits/fultongrace/four-1440.png"
+type = "image"
+title = "Fulton Grace room preview, desktop"
+description = "Four synthetic video feeds through a real local SFU, using the compiled preview. Not a production capture."
+logical_id = "1cfd1119-b49d-49ca-9953-398d00514418"
+content_hash = "sha256:d71440e5247c6d2dba1f86724361ca758bc128eefc9a86eaad56099482440335"
+size = 83673
+mtime_ms = 1796137608773
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/1cfd1119-b49d-49ca-9953-398d00514418/9b669999-7013-49d7-b25f-20f0c57eb739"
+storage_version_token = "1796137877309089"
+content_type = "image/png"
+
+[[outputs]]
+id = "4Y9HZ9Sq8KcBuNsZSqk4P"
+uri = "file://generated-artifacts/meet-room-audits/fultongrace/four-390.png"
+type = "image"
+title = "Fulton Grace room preview, phone"
+description = "390px compiled preview with synthetic video. Header and controls fit the viewport; no horizontal overflow."
+logical_id = "3e8ddfea-4f32-46a4-8302-dd81c7ec999c"
+content_hash = "sha256:ca0b3c404ca67b155c97a135f9d84c7ad4d08deca90650f18a2433bacee17ca8"
+size = 38725
+mtime_ms = 1796137608949
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/3e8ddfea-4f32-46a4-8302-dd81c7ec999c/3bee6c24-fe61-44e1-991c-218d653bfde1"
+storage_version_token = "1796137877975620"
+content_type = "image/png"
+
+[[outputs]]
+id = "HUr6GqE3_PbQkhvAex14L"
+uri = "file://generated-artifacts/a11y/fultongrace.upsprint.io-1280-light.png"
+type = "image"
+title = "Fulton Grace Today, desktop"
+description = "Local built-app screenshot at 1280px. Accessibility updates only; the separate Today redesign remains held."
+logical_id = "2bdc82a9-0c2e-42b6-99f9-e585db894890"
+content_hash = "sha256:7c3699b82d4bd49ae43ba730ba30d884aa65020efadbe4b49e7e90304262eacc"
+size = 143149
+mtime_ms = 1796154496433
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/2bdc82a9-0c2e-42b6-99f9-e585db894890/e2d60929-7a83-436e-8f4a-fc666380bea7"
+storage_version_token = "1796154857321602"
+content_type = "image/png"
+
+[[outputs]]
+id = "mp2BHBLrCX73nysnWU4dH"
+uri = "file://generated-artifacts/a11y/upsprint.io-390-dark.png"
+type = "image"
+title = "UpSprint Today, phone width"
+description = "Local built-app screenshot at 390px in dark mode. No publishing or production account changes."
+logical_id = "1f7e9f35-5d00-4da7-a319-ab4427831b2b"
+content_hash = "sha256:38202e94a46d779701f94be25cc756d9fad88c33a0f9075969d35942b146b1c6"
+size = 131043
+mtime_ms = 1796154493689
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/1f7e9f35-5d00-4da7-a319-ab4427831b2b/7657c240-9187-4cd5-9468-b3bb9e52108d"
+storage_version_token = "1796154858145316"
+content_type = "image/png"
+
+[[outputs]]
+id = "Vfzdo6oGxndZ2mJwMhbu6"
+uri = "file://generated-artifacts/outreach/fultongrace-390/today.png"
+type = "image"
+title = "Fulton Grace Today with outreach"
+description = "390px compiled-app check with synthetic contacts. Call block, progress, notes and contact actions."
+logical_id = "1e730170-68d5-4cf3-8c1c-3be520270111"
+content_hash = "sha256:4bad128dc921926d578523e6475963d82c620086c027f19c37881de4cceb9b2f"
+size = 204315
+mtime_ms = 1796163158617
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/1e730170-68d5-4cf3-8c1c-3be520270111/a063372a-c3fd-464b-8c36-bf761bf8e0b7"
+storage_version_token = "1796163633831829"
+content_type = "image/png"
+
+[[outputs]]
+id = "XpVBwzYnaPmt0Pzc_T7LN"
+uri = "file://generated-artifacts/outreach/upsprint-1280/notes.png"
+type = "image"
+title = "Private Notes on Today"
+description = "1280px compiled-app check. Legacy notes, search, filters and linked source details, without leaving Today."
+logical_id = "bb0ad5fc-f9db-46cf-a8e4-aa52fc790b47"
+content_hash = "sha256:9bf97b23f67d6ae8474954d36e7f8339d18cd5e082b77d2a1e4296784566b739"
+size = 122011
+mtime_ms = 1796163139789
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/bb0ad5fc-f9db-46cf-a8e4-aa52fc790b47/db874b5a-57e4-4426-8dba-4b911a3c7c71"
+storage_version_token = "1796163634576719"
+content_type = "image/png"
+
+[[outputs]]
+id = "jBEqPMzuHagkKxVJ2kpm8"
+uri = "file://generated-artifacts/timer-first/upsprint.io-1280-on.png"
+type = "image"
+title = "UpSprint Today, desktop"
+description = "1280px, both previews on. Timer and Commitments first; secondary content below."
+logical_id = "f56594db-b19e-49d8-ae2f-cf6b050cdb28"
+content_hash = "sha256:56854acaaa8b2a9e7e7ccb7af477e049432191efeeda4ef528061ffb4a283a45"
+size = 196885
+mtime_ms = 1796167229173
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/f56594db-b19e-49d8-ae2f-cf6b050cdb28/5540e7a4-c81a-47cd-9164-962c86b24366"
+storage_version_token = "1796167794206402"
+content_type = "image/png"
+
+[[outputs]]
+id = "9xgxIhU8tYreodOcpEvan"
+uri = "file://generated-artifacts/timer-first/upsprint.io-390-on.png"
+type = "image"
+title = "UpSprint Today, phone"
+description = "390px full-page review with both previews on."
+logical_id = "d0703198-3135-44cf-b339-2a0941d42b38"
+content_hash = "sha256:a0b87ce515d6652fff0bbc50518bb21a7c3600e674fad695afc91e075c2bb55b"
+size = 181494
+mtime_ms = 1796167236574
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/d0703198-3135-44cf-b339-2a0941d42b38/06632704-7b4c-4de5-a9c5-ddce038f786e"
+storage_version_token = "1796167795003738"
+content_type = "image/png"
+
+[[outputs]]
+id = "VW5e3LVFkwysjxXLbrMte"
+uri = "file://generated-artifacts/timer-first/fultongrace.upsprint.io-1280-on.png"
+type = "image"
+title = "Fulton Grace Today, desktop"
+description = "1280px, both previews on. Shared placement with Fulton Grace branding."
+logical_id = "3285cb28-73e4-4f7f-be01-9b207fcc6a3c"
+content_hash = "sha256:4decfbec457b9fbb919559e4efa56875d6cb4e9520ac7fbc58626eb5cba6ba55"
+size = 206535
+mtime_ms = 1796167243846
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/3285cb28-73e4-4f7f-be01-9b207fcc6a3c/9e38abe9-a089-4dc2-80fe-547efb1bba93"
+storage_version_token = "1796167795901816"
+content_type = "image/png"
+
+[[outputs]]
+id = "bIrNvmdWPbeZWn6mzpqV2"
+uri = "file://generated-artifacts/timer-first/fultongrace.upsprint.io-390-on.png"
+type = "image"
+title = "Fulton Grace Today, phone"
+description = "390px full-page review. Tasks precede Rooms, Outreach, Notes and other controls."
+logical_id = "f7c8e400-0e33-4ede-8fcf-57643a0ec218"
+content_hash = "sha256:c7967d082f6fd9fc9f36324b29f4ce03e60de30143823e1dcbf0ad014ae28a35"
+size = 194588
+mtime_ms = 1796167251034
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/f7c8e400-0e33-4ede-8fcf-57643a0ec218/f81e21a4-80c7-4ec4-8682-4c44ef1b4a4e"
+storage_version_token = "1796167796769022"
+content_type = "image/png"

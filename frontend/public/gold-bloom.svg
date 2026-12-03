@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100" fill="none">
+  <title>UpSprint.io red dot logo</title>
+  <g fill="#AE4F56">
+    <circle cx="50" cy="18" r="14"/>
+    <circle cx="78" cy="34" r="14"/>
+    <circle cx="78" cy="66" r="14"/>
+    <circle cx="50" cy="82" r="14"/>
+    <circle cx="22" cy="66" r="14"/>
+    <circle cx="22" cy="34" r="14"/>
+  </g>
+  <circle cx="50" cy="50" r="13" fill="#EAF1F2"/>
+</svg>

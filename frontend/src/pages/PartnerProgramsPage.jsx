@@ -1,0 +1,12 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, KeyRound } from "lucide-react";
+import { authFetch } from "@/lib/queryClient";
+import { programPath } from "./partnerProgramUtils";
+
+export default function PartnerProgramsPage({ user }) {
+  const [items, setItems] = useState(null); const [error, setError] = useState("");
+  const load = useCallback(() => authFetch("/api/partner-organizations/mine").then((data) => setItems(data?.organizations || [])).catch(() => setError("Your partner programs could not be loaded.")), []);
+  useEffect(() => { if (user) load(); }, [user, load]);
+  return <main className="partner-surface min-h-[100dvh] px-4 py-8 sm:px-8"><div className="mx-auto max-w-3xl"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--accent)]">Your spaces</p><h1 className="mt-2 font-display text-4xl font-semibold tracking-[-.05em]">Partner programs</h1><p className="mt-3 text-sm text-[var(--text-secondary)]">Private spaces shared with you by an organization.</p><Link to="/join" data-testid="link-enter-partner-code" className="mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-light)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold"><KeyRound size={15} /> Enter a code</Link>{error && <p role="alert" className="mt-5 text-sm text-[var(--status-error)]">{error}</p>}{items === null && !error ? <div className="mt-8 h-32 animate-pulse rounded-2xl bg-[var(--section-tint)]" /> : items?.length ? <div className="mt-8 space-y-3">{items.map(({ organization, membership }) => <Link key={organization.organization_id} to={programPath(organization)} data-testid={`link-program-${organization.slug}`} className="flex items-center justify-between rounded-2xl border border-[var(--border-light)] bg-[var(--surface)] p-5 shadow-[var(--shadow-sm)] hover:-translate-y-0.5"><span><b className="font-display text-lg">{organization.name}</b><span className="mt-1 block text-xs text-[var(--text-secondary)]">{membership.role}</span></span><ArrowRight size={18} className="text-[var(--accent)]" /></Link>)}</div> : <div className="mt-8 rounded-2xl border border-dashed border-[var(--border-light)] bg-[var(--surface)] p-8 text-center"><p className="font-semibold">No partner programs yet.</p><p className="mt-2 text-sm text-[var(--text-secondary)]">Enter an organization code when you receive one.</p></div>}</div></main>;
+}
