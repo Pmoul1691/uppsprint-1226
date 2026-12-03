@@ -1,10 +1,12 @@
-"""RG pilot scheduling. Calendly owns bookings; we record requests, not meetings."""
+"""RG scheduling with private, mentor-authorized Calendly verification."""
+import asyncio
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 import uuid
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field, field_validator, model_validator
+from pymongo.errors import DuplicateKeyError
 
 from routes import coaching_week as week
 
@@ -102,10 +104,23 @@ async def participation(org_id, member_ids=None):
     query = {"organization_id": org_id}
     if member_ids is not None:
         query["member_id"] = {"$in": member_ids}
-    return {
+    totals = {
         "office_hour_joins": await week._db.mentor_participation.count_documents({**query, "kind": "office_hour_join"}),
         "booking_requests": await week._db.mentor_participation.count_documents({**query, "kind": "booking_request"}),
     }
+    # No identities, times, event titles, answers, or links leave this aggregate boundary.
+    counts = {"booked": 0, "canceled": 0, "rescheduled": 0}
+    rows = await week._db.mentor_appointments.find(query).to_list(10000)
+    for row in rows:
+        settings = await week._db.mentor_settings.find_one({
+            "_id": week.stable_id("ms_", org_id, row["mentor_id"]),
+            "calendly_sync.enabled": True, "calendly_sync.generation": row["generation"],
+        })
+        if settings and await assigned(org_id, row["mentor_id"], row["member_id"]):
+            if row.get("state") in counts and not row.get("previous_time"):
+                counts[row["state"]] += 1
+    totals["verified_bookings"] = counts
+    return totals
 
 
 @router.get("/schedule")
@@ -120,7 +135,10 @@ async def schedule(request: Request):
         return result
     if role == "mentor":
         settings = await week._db.mentor_settings.find_one({"_id": week.stable_id("ms_", org_id, uid)})
-        result["own_settings"] = {"calendly_url": (settings or {}).get("calendly_url", "")}
+        result["own_settings"] = {
+            "calendly_url": (settings or {}).get("calendly_url", ""),
+            "sync_enabled": bool((settings or {}).get("calendly_sync", {}).get("enabled")),
+        }
         result["own_sessions"] = await week._db.mentor_office_hours.find(
             {"organization_id": org_id, "mentor_id": uid, "status": "active", "ends_at": {"$gt": week.now()}},
             {"_id": 0, "session_id": 1, "starts_at": 1, "ends_at": 1, "join_url": 1, "status": 1},
@@ -138,8 +156,25 @@ async def schedule(request: Request):
         person = await week._db.users.find_one({"user_id": mentor_id}, {"name": 1})
         settings = await week._db.mentor_settings.find_one({"_id": week.stable_id("ms_", org_id, mentor_id)})
         name = (person or {}).get("name") or "Your mentor"
-        result["mentors"].append({"mentor_id": mentor_id, "name": name,
-                                  "booking_available": bool((settings or {}).get("calendly_url"))})
+        auth = (settings or {}).get("calendly_sync") or {}
+        appointments, checked = [], None
+        if auth.get("enabled"):
+            appointments = await week._db.mentor_appointments.find({
+                "organization_id": org_id, "mentor_id": mentor_id, "member_id": uid,
+                "generation": auth["generation"],
+            }, {"_id": 0, "state": 1, "starts_at": 1, "ends_at": 1, "previous_time": 1, "verified_at": 1}).sort("starts_at", -1).to_list(500)
+            checked = await week._db.mentor_sync_checks.find_one({
+                "_id": week.stable_id("mc_", org_id, mentor_id, uid, auth["generation"]),
+            })
+        requested = await week._db.mentor_participation.find_one({
+            "_id": week.stable_id("mp_", org_id, uid, "booking_request", mentor_id),
+        })
+        result["mentors"].append({
+            "mentor_id": mentor_id, "name": name,
+            "booking_available": bool((settings or {}).get("calendly_url")),
+            "requested": bool(requested), "sync_enabled": bool(auth.get("enabled")),
+            "appointments": appointments, "checked_at": (checked or {}).get("verified_at"),
+        })
         sessions = await week._db.mentor_office_hours.find({
             "organization_id": org_id, "mentor_id": mentor_id,
             "status": "active", "ends_at": {"$gt": week.now()},
@@ -156,11 +191,70 @@ async def schedule(request: Request):
 @router.put("/settings")
 async def settings(body: MentorSettings, request: Request):
     user, org = await mentor_access(request)
+    # Every link edit ends the previous authorization, including in-flight verification.
     await week._db.mentor_settings.update_one(
         {"_id": week.stable_id("ms_", org["organization_id"], user["user_id"])},
         {"$set": {"organization_id": org["organization_id"], "mentor_id": user["user_id"],
-                  "calendly_url": body.calendly_url, "updated_at": week.now()}}, upsert=True,
+                  "calendly_url": body.calendly_url, "updated_at": week.now(),
+                  "calendly_sync": {"enabled": False, "generation": uuid.uuid4().hex}}}, upsert=True,
     )
+    return {"ok": True}
+
+
+@router.post("/calendly/authorize")
+async def authorize_calendly(request: Request):
+    from services.mentor_calendly import verify_owner
+    user, org = await mentor_access(request)
+    key = week.stable_id("ms_", org["organization_id"], user["user_id"])
+    row = await week._db.mentor_settings.find_one({"_id": key})
+    if not row or not row.get("calendly_url"):
+        raise HTTPException(409, "Save your dedicated Calendly link first")
+    host, event = await verify_owner(user, row["calendly_url"])
+    result = await week._db.mentor_settings.update_one(
+        {"_id": key, "updated_at": row["updated_at"], "calendly_url": row["calendly_url"]},
+        {"$set": {"calendly_sync": {
+            "enabled": True, "generation": uuid.uuid4().hex, "url": row["calendly_url"],
+            "user_uri": host, "event_type": event, "authorized_at": week.now(),
+        }, "updated_at": week.now()}},
+    )
+    if not result.matched_count:
+        raise HTTPException(409, "Your booking settings changed. Try again")
+    return {"ok": True}
+
+
+@router.delete("/calendly/authorize")
+async def revoke_calendly(request: Request):
+    user, org = await mentor_access(request)
+    await week._db.mentor_settings.update_one(
+        {"_id": week.stable_id("ms_", org["organization_id"], user["user_id"])},
+        {"$set": {"calendly_sync": {"enabled": False, "generation": uuid.uuid4().hex},
+                  "updated_at": week.now()}},
+    )
+    return {"ok": True}
+
+
+@router.post("/{mentor_id}/sync")
+async def check_calendly(mentor_id: str, request: Request):
+    from services.mentor_calendly import sync_member
+    user, org = await member_pair(request, mentor_id)
+    org_id, uid = org["organization_id"], user["user_id"]
+    row = await week._db.mentor_settings.find_one({"_id": week.stable_id("ms_", org_id, mentor_id)})
+    if not row or not (row.get("calendly_sync") or {}).get("enabled"):
+        raise HTTPException(409, "Your mentor has not authorized booking verification")
+    # A lease bounds member-triggered provider work across processes.
+    key, token = week.stable_id("ml_", org_id, mentor_id, uid), uuid.uuid4().hex
+    try:
+        await week._db.mentor_sync_locks.update_one({
+            "_id": key, "$or": [{"until": {"$lt": week.now()}}, {"until": {"$exists": False}}],
+        }, {"$set": {"token": token, "organization_id": org_id, "mentor_id": mentor_id,
+                      "member_id": uid,
+                      "until": (datetime.now(timezone.utc) + timedelta(seconds=90)).isoformat()}}, upsert=True)
+    except DuplicateKeyError:
+        raise HTTPException(429, "Calendly was checked recently. Try again in a minute") from None
+    try:
+        await asyncio.wait_for(sync_member(org_id, mentor_id, user, row), timeout=60)
+    except asyncio.TimeoutError:
+        raise HTTPException(504, "Calendly took too long. Your last verified state is unchanged") from None
     return {"ok": True}
 
 

@@ -36,7 +36,8 @@ for (const width of [1280, 390]) {
 }
 
 async function fixture(page, role) {
-  const state = { url: "", sessions: [], revoked: false, bookings: 0, joins: 0 };
+  const state = { url: "", sessions: [], revoked: false, bookings: 0, joins: 0,
+    syncEnabled: false, appointments: [], checkedAt: null, syncFails: false };
   const current = Date.now();
   const live = {
     session_id: "office-live", mentor_id: "mentor", mentor_name: "Assigned Mentor",
@@ -67,15 +68,29 @@ async function fixture(page, role) {
       if (state.revoked) return json({ detail: "Your pilot membership has ended." }, 403);
       return json({
         can_manage: role === "coach",
-        own_settings: role === "coach" ? { calendly_url: state.url } : null,
+        own_settings: role === "coach" ? { calendly_url: state.url, sync_enabled: state.syncEnabled } : null,
         own_sessions: role === "coach" ? state.sessions : [],
-        mentors: role === "member" ? [{ mentor_id: "mentor", name: "Assigned Mentor", booking_available: true }] : [],
+        mentors: role === "member" ? [{ mentor_id: "mentor", name: "Assigned Mentor", booking_available: true,
+          sync_enabled: state.syncEnabled, appointments: state.appointments, checked_at: state.checkedAt }] : [],
         office_hours: role === "member" ? [live] : [],
-        participation: role === "leader" ? { office_hour_joins: 3, booking_requests: 2 } : null,
+        participation: role === "leader" ? { office_hour_joins: 3, booking_requests: 2,
+          verified_bookings: { booked: 2, canceled: 1, rescheduled: 1 } } : null,
       });
     }
     if (path === "/api/coaching-week/mentors/settings" && method === "PUT") {
       state.url = route.request().postDataJSON().calendly_url;
+      state.syncEnabled = false;
+      return json({ ok: true });
+    }
+    if (path === "/api/coaching-week/mentors/calendly/authorize") {
+      state.syncEnabled = method === "POST";
+      return json({ ok: true });
+    }
+    if (path === "/api/coaching-week/mentors/mentor/sync" && method === "POST") {
+      if (state.syncFails) return json({ detail: "Calendly could not be checked. Your last verified state is unchanged." }, 502);
+      state.checkedAt = new Date().toISOString();
+      state.appointments = [{ state: "booked", starts_at: new Date(current + 3600000).toISOString(),
+        ends_at: new Date(current + 5400000).toISOString(), previous_time: false }];
       return json({ ok: true });
     }
     if (path === "/api/coaching-week/mentors/office-hours" && method === "POST") {
@@ -161,3 +176,58 @@ test("a failed access refresh clears private mentor settings and sessions", asyn
   await expect(page.getByTestId("mentor-settings-form")).toHaveCount(0);
   await expect(page.locator('a[href*="calendly"]')).toHaveCount(0);
 });
+
+for (const width of [1280, 390]) {
+  test(`merged booking verification keeps explicit consent and revocation at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const state = await fixture(page, "coach");
+    state.url = "https://calendly.com/pilot/mentor";
+    await page.goto("/coaching-week");
+    const consent = page.getByTestId("mentor-calendly-authorize");
+    await consent.click();
+    await expect.poll(() => state.syncEnabled).toBe(true);
+    await expect(consent).toContainText("Turn off");
+    await page.reload();
+    await expect(consent).toContainText("Turn off");
+    await consent.click();
+    await expect.poll(() => state.syncEnabled).toBe(false);
+    await expect(consent).toContainText("Authorize");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
+  test(`merged booking verification shows saved state and survives provider failure at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    const state = await fixture(page, "member");
+    state.syncEnabled = true;
+    await page.goto("/coaching-week");
+    const check = page.getByTestId("check-mentor-booking-mentor");
+    await check.click();
+    await expect(page.getByTestId("mentor-appointment-booked")).toBeVisible();
+    await expect(page.getByTestId("mentor-card-mentor")).toContainText("Last checked");
+    await page.reload();
+    await expect(page.getByTestId("mentor-appointment-booked")).toBeVisible();
+    state.syncFails = true;
+    await check.click();
+    await expect(page.getByTestId("mentor-schedule").getByRole("alert")).toContainText("last verified state is unchanged");
+    await expect(page.getByTestId("mentor-appointment-booked")).toBeVisible();
+    await expect(check).toBeEnabled();
+    await expect(page.getByTestId("mentor-card-mentor")).not.toContainText("private.example");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath("verified-booking.png"), fullPage: true });
+  });
+
+  test(`merged leadership booking totals stay aggregate-only at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await fixture(page, "leader");
+    await page.goto("/coaching-week");
+    const report = page.getByTestId("mentor-schedule-participation");
+    await expect(report).toContainText("Verified booked");
+    await expect(report).toContainText("Verified canceled");
+    await expect(report).toContainText("Verified rescheduled");
+    await expect(report).toContainText("Leaders see totals only");
+    await expect(page.getByTestId("mentor-card-mentor")).toHaveCount(0);
+    await expect(page.getByTestId("mentor-calendly-authorize")).toHaveCount(0);
+    await expect(page.locator('a[href*="calendly"], a[href*="meet.google"]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}

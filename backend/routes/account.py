@@ -176,6 +176,9 @@ def _purge_manifest(uid: str, email: str, phone: str):
         ("mentor_settings", {"mentor_id": uid}),
         ("mentor_office_hours", {"mentor_id": uid}),
         ("mentor_participation", {"$or": [{"member_id": uid}, {"mentor_id": uid}]}),
+        ("mentor_appointments", {"$or": [{"member_id": uid}, {"mentor_id": uid}]}),
+        ("mentor_sync_checks", {"$or": [{"member_id": uid}, {"mentor_id": uid}]}),
+        ("mentor_sync_locks", {"$or": [{"member_id": uid}, {"mentor_id": uid}]}),
         ("oneday_mentor_assignments", {
             "$or": [{"student_id": uid}, {"mentor_id": uid}]
         }),

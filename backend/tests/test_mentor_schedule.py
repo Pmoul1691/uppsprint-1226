@@ -14,7 +14,8 @@ MEETING = "https://meet.google.com/pilot-office"
 @pytest.fixture(autouse=True)
 def cleanup_schedule(pilot, db):
     yield
-    for name in ("mentor_settings", "mentor_office_hours", "mentor_participation"):
+    for name in ("mentor_settings", "mentor_office_hours", "mentor_participation",
+                 "mentor_appointments", "mentor_sync_checks", "mentor_sync_locks"):
         db[name].delete_many({"organization_id": pilot[1]})
 
 
@@ -135,7 +136,8 @@ def test_leader_reports_contain_only_participation(pilot):
     create_session(pilot)
     assert call(pilot, "member", "POST", f"/mentors/{pilot[0]['coach']}/booking").status_code == 200
     data = call(pilot, "leader", "GET", "/mentors/schedule").json()
-    assert data["participation"] == {"office_hour_joins": 0, "booking_requests": 1}
+    assert data["participation"] == {"office_hour_joins": 0, "booking_requests": 1,
+                                      "verified_bookings": {"booked": 0, "canceled": 0, "rescheduled": 0}}
     assert not data["mentors"] and not data["office_hours"] and not data["own_sessions"]
     assert BOOKING not in str(data) and MEETING not in str(data)
     summary = call(pilot, "leader", "GET", "/summary").json()

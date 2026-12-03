@@ -1014,6 +1014,7 @@ async def _create_db_indexes_impl():
     await _idx(db.rg_classroom_progress, [("user_id", 1), ("item_key", 1)])
     await _idx(db.mentor_office_hours, [("organization_id", 1), ("mentor_id", 1), ("status", 1), ("ends_at", 1)])
     await _idx(db.mentor_participation, [("organization_id", 1), ("member_id", 1), ("kind", 1)])
+    await _idx(db.mentor_appointments, [("organization_id", 1), ("member_id", 1), ("mentor_id", 1), ("generation", 1)])
     # OneDay assignment importer: drafts contain only editable extracted rows and
     # expire automatically; fingerprints make apply retries race-safe.
     await _idx(db.assignment_import_drafts, "draft_id", unique=True)

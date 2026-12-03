@@ -990,3 +990,31 @@ mtime_ms = 1796167251034
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/f7c8e400-0e33-4ede-8fcf-57643a0ec218/f81e21a4-80c7-4ec4-8682-4c44ef1b4a4e"
 storage_version_token = "1796167796769022"
 content_type = "image/png"
+
+[[outputs]]
+id = "3E4VX9huiZvJuSGRLtOuE"
+uri = "file://generated-artifacts/personal-progress/upsprint.io-390.png"
+type = "image"
+title = "Today on phone"
+description = "UpSprint at 390px. Built-app verification using sample test data, not live account totals."
+logical_id = "013c517b-5d42-4f2b-b5c9-75b7ce3f613a"
+content_hash = "sha256:39f6884a1c6965ccac9b5cf204f5bfa2c49a1832de7de7899ceafaadf1114214"
+size = 54019
+mtime_ms = 1796326303410
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/013c517b-5d42-4f2b-b5c9-75b7ce3f613a/aea7604e-057c-404e-a132-33586595d705"
+storage_version_token = "1796326533828230"
+content_type = "image/png"
+
+[[outputs]]
+id = "spjIX7lheGn8uBK7SGaNr"
+uri = "file://generated-artifacts/personal-progress/fultongrace.upsprint.io-1280.png"
+type = "image"
+title = "Today on desktop"
+description = "Fulton Grace Focus at 1280px. Built-app verification using sample test data."
+logical_id = "0b494949-ba8a-45bd-8259-19cefc253906"
+content_hash = "sha256:99196258dc53b78378a3eca14e2fc060d446a0213863533c5f8bc437114a880a"
+size = 93340
+mtime_ms = 1796326315006
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:a288d4b6-d93d-414c-ac38-096d5d504c2a/0b494949-ba8a-45bd-8259-19cefc253906/4c08a983-35b1-4761-8791-d7369bdd9ee6"
+storage_version_token = "1796326534294629"
+content_type = "image/png"

@@ -396,3 +396,25 @@ In production the React build is served by FastAPI itself (single port). `backen
   `generated-artifacts/personal-progress/` and
   `generated-artifacts/personal-progress-*.log`. Physical phones, mobile Safari
   and live production sessions were not tested.
+
+### Combined progress and mentor-booking review, December 3, 2026
+
+- Confirmed the merged mentor-booking work and personal progress summary are
+  both in the current workspace. No application changes or regression fixes
+  were needed. Added six browser regression cases and this verification record.
+- Both production builds passed. Full frontend: 167 suites, 873 tests and one
+  snapshot passed. Full isolated backend: 2,785 passed, 165 skipped.
+- All 38 compiled-app browser checks passed: 20 release checks, four Today/
+  matching Results journeys on UpSprint/Fulton Grace at 1280px/390px, 12 mentor
+  scheduling cases and two calendar invitation/cancellation cases.
+- The new mentor cases cover consent/revocation, saved state after reload,
+  provider failure without losing verified state, leadership privacy and phone
+  overflow. Python compilation and the installed Calendly SDK import passed.
+- Separate real Calendly-account booking verification remains open. These
+  checks used local fixtures/mocks, not real external bookings. Physical
+  devices and production sessions were not certified.
+- Normal GitHub delivery extends `feature/today-personal-progress` in
+  `Pmoul1691/uppsprint-1226` with the combined code. GitHub main stays unchanged.
+  Nothing published; no production data, settings or secrets changed.
+- Evidence and scope: `docs/combined-progress-mentor-verification.md` and
+  `generated-artifacts/combined-review-*.log`.

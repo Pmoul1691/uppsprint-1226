@@ -126,10 +126,26 @@ export default function MentorSchedule({ api, context }) {
     try {
       await api('/mentors/settings', { method: 'PUT', body: JSON.stringify({ calendly_url: value }) });
       calendlyDirty.current = false;
-      setSettingsMessage(value ? 'Your booking availability is saved.' : 'Calendly booking is turned off.');
+      setSettingsMessage(value ? 'Link saved. Authorize verification below to show confirmed bookings.' : 'Calendly booking is turned off.');
       await refreshAfterWrite();
     } catch (saveError) {
       setActionError(saveError.message || 'Your settings could not be saved.');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const calendlyAction = async (path, method, message) => {
+    if (busy) return;
+    setBusy(path);
+    setActionError('');
+    setNotice('');
+    try {
+      await api(path, { method });
+      setNotice(message);
+      await refreshAfterWrite();
+    } catch (actionError) {
+      setActionError(actionError.message || 'Calendly could not be checked. Please try again.');
     } finally {
       setBusy('');
     }
@@ -246,7 +262,7 @@ export default function MentorSchedule({ api, context }) {
     const participation = schedule?.participation;
     return <Card data-testid="mentor-schedule-participation">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><p className="text-xs font-bold uppercase tracking-widest text-app-action">Mentor support</p><h2 className="mt-1 text-xl font-semibold">Program activity</h2><p className="mt-1 text-sm text-[var(--text-secondary)]">Counts show recorded actions, not attendance or confirmed meetings.</p></div>
+        <div><p className="text-xs font-bold uppercase tracking-widest text-app-action">Mentor support</p><h2 className="mt-1 text-xl font-semibold">Program activity</h2><p className="mt-1 text-sm text-[var(--text-secondary)]">Requests and verified Calendly bookings are counted separately. Neither confirms attendance.</p></div>
         <button className={secondaryButton} onClick={() => loadSchedule({ quiet: true })} disabled={refreshing} data-testid="refresh-mentor-participation">{refreshing ? 'Refreshing…' : 'Refresh'}</button>
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-[var(--status-error)]">{error}</p>}
@@ -254,7 +270,13 @@ export default function MentorSchedule({ api, context }) {
         <div className="rounded-2xl bg-[var(--section-tint)] p-4"><p className="text-xs font-semibold text-[var(--text-secondary)]">Office-hour joins</p><p className="mt-2 text-2xl font-semibold" data-testid="mentor-office-hour-join-count">{participation?.office_hour_joins ?? 0}</p><p className="mt-1 text-xs text-[var(--text-secondary)]">One count per member and session.</p></div>
         <div className="rounded-2xl bg-[var(--section-tint)] p-4"><p className="text-xs font-semibold text-[var(--text-secondary)]">Unique Calendly booking requests</p><p className="mt-2 text-2xl font-semibold" data-testid="mentor-booking-request-count">{participation?.booking_requests ?? 0}</p><p className="mt-1 text-xs text-[var(--text-secondary)]">One count per member and mentor; not confirmed meetings.</p></div>
       </div>
-      <p className="mt-4 text-xs leading-5 text-[var(--text-secondary)]">Counts represent unique participation actions, not attendance or confirmed meetings. Leaders see totals only. Member identities, individual bookings, and who joined an office hour stay private.</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {['booked', 'canceled', 'rescheduled'].map((state) => <div key={state} className="rounded-2xl bg-[var(--section-tint)] p-4">
+          <p className="text-xs font-semibold capitalize">Verified {state}</p>
+          <p className="mt-2 text-2xl font-semibold">{participation?.verified_bookings?.[state] ?? 0}</p>
+        </div>)}
+      </div>
+      <p className="mt-4 text-xs leading-5 text-[var(--text-secondary)]">Verified totals reflect each appointment’s last checked state for active assignments, not attendance. Leaders see totals only. Member identities, individual bookings, answers, meeting details, and links stay private.</p>
     </Card>;
   }
 
@@ -279,6 +301,12 @@ export default function MentorSchedule({ api, context }) {
           </label>
           <p id="mentor-calendly-help" className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">Use an HTTPS calendly.com/name/event link. Leave it empty to turn off booking requests.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3"><button type="submit" className={primaryButton} disabled={!!busy || !validCalendlyUrl(calendlyUrl.trim())} data-testid="save-mentor-settings">{busy === 'settings' ? 'Saving…' : 'Save booking link'}</button>{settingsMessage && <span role="status" className="text-xs text-[var(--text-secondary)]">{settingsMessage}</span>}</div>
+          <p className="mt-4 text-xs leading-5 text-[var(--text-secondary)]">Booking verification is optional. Authorizing lets assigned members check appointment states and times. Leaders receive totals only, never answers, meeting content, or links. Your connected Calendly account must match your mentor email and own this dedicated one-to-one event. Availability stays in Calendly.</p>
+          <button type="button" className={`${secondaryButton} mt-3`} disabled={!!busy || !schedule?.own_settings?.calendly_url || calendlyDirty.current}
+            data-testid="mentor-calendly-authorize"
+            onClick={() => calendlyAction('/mentors/calendly/authorize', schedule?.own_settings?.sync_enabled ? 'DELETE' : 'POST', schedule?.own_settings?.sync_enabled ? 'Booking verification turned off.' : 'Booking verification authorized.')}>
+            {schedule?.own_settings?.sync_enabled ? 'Turn off booking verification' : 'Authorize booking verification'}
+          </button>
         </form>
         <form onSubmit={createSession} className="rounded-2xl border border-[var(--border-light)] p-4 sm:p-5" data-testid="mentor-office-hour-form">
           <p className="text-xs font-bold uppercase tracking-widest text-app-action">Small-group support</p>
@@ -312,7 +340,17 @@ export default function MentorSchedule({ api, context }) {
         <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[var(--text-secondary)]">Assigned support</p><h3 className="mt-1 text-lg font-semibold">Your mentors</h3><p className="mt-1 text-xs text-[var(--text-secondary)]">Booking opens the mentor’s Calendly page after your request is recorded. A request is not a confirmed meeting.</p></div></div>
         {mentors.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {mentors.map((mentor) => <article key={mentor.mentor_id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[var(--section-tint)] p-4" data-testid={`mentor-card-${mentor.mentor_id}`}>
-            <div><p className="font-semibold">{mentor.name || 'Assigned mentor'}</p><p className="mt-1 text-xs text-[var(--text-secondary)]">{mentor.booking_available ? 'One-to-one booking available' : 'Booking link not set'}</p></div>
+            <div><p className="font-semibold">{mentor.name || 'Assigned mentor'}</p><p className="mt-1 text-xs text-[var(--text-secondary)]">{mentor.booking_available ? 'One-to-one booking available' : 'Booking link not set'}</p>
+              {mentor.requested && <p className="mt-2 text-sm">Requested · Booking link opened. This does not confirm a booking.</p>}
+              {(mentor.appointments || []).map((appointment, index) => <p key={`${appointment.starts_at}-${index}`} className="mt-2 text-sm" data-testid={`mentor-appointment-${appointment.state}`}>
+                <strong>{{ booked: 'Booked', canceled: 'Canceled', rescheduled: 'Rescheduled' }[appointment.state]}</strong>
+                {' · '}{localDateTime(appointment.starts_at)}{appointment.previous_time ? ' · Previous time' : ''}
+              </p>)}
+              <p className="mt-2 text-xs text-[var(--text-secondary)]">{mentor.checked_at ? `Last checked ${localDateTime(mentor.checked_at)}. Shows the last verified state.` : mentor.sync_enabled ? 'Check Calendly to verify a booking made with your account email.' : 'Verification is not authorized. Use your Calendly confirmation email to manage bookings.'}</p>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">Cancel or reschedule from your Calendly confirmation email. Bookings are checked for the past 90 days and next 180 days.</p>
+              {mentor.sync_enabled && <button type="button" className={`${secondaryButton} mt-3`} disabled={!!busy} data-testid={`check-mentor-booking-${mentor.mentor_id}`}
+                onClick={() => calendlyAction(`/mentors/${encodeURIComponent(mentor.mentor_id)}/sync`, 'POST', 'Booking states checked with Calendly.')}>{busy === `/mentors/${encodeURIComponent(mentor.mentor_id)}/sync` ? 'Checking…' : 'Check Calendly'}</button>}
+            </div>
             <button type="button" className={primaryButton} onClick={() => openBooking(mentor.mentor_id)} disabled={!mentor.booking_available || !!busy} data-testid={`request-mentor-booking-${mentor.mentor_id}`}>{busy === `booking-${mentor.mentor_id}` ? 'Opening…' : 'Request a time'}</button>
           </article>)}
         </div> : <div className="mt-4 rounded-2xl border border-dashed border-[var(--border-light)] p-6"><p className="text-sm font-semibold">No mentor is assigned yet.</p><p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">When a mentor is matched to you, their booking options and office hours will appear here.</p></div>}
