@@ -363,3 +363,36 @@ In production the React build is served by FastAPI itself (single port). `backen
   workspace, not a claim about which UI revision is currently live. The Outreach
   allowlist above was prepared afterward and is ready for the owner's publish.
 - GitHub push remains held for the documented credential-history review.
+
+### Compact personal progress on Today, December 3, 2026
+
+- The owner chose the progress summary only, not the larger uploaded audit.
+  Saved `today-personal-progress-before`; used `feature/today-personal-progress`.
+  Nothing published and no production data or configuration changed.
+- Added private completed Sprints, distinct completed Commitments and recorded
+  focus minutes above the current Commitment and primary action. This week is
+  the default in the member's timezone; Today and matching Results take one
+  click. Results now has the same totals, chronological history and daily detail.
+  Existing deeper tools remain available on demand.
+- Kept genuine zeros, explicit loading/unavailable states and usable Sprint
+  controls on failure. Optional weekly goals use only a stored explicit goal.
+  Saved Sprints, Results and Commitments refresh the numbers automatically.
+- Compacted only Today's dial and spacing to preserve initial-viewport
+  Commitment/Start visibility. Removed the duplicate lower progress row.
+  Room dials, timer logic, access, billing and sign-in are unchanged.
+- Final checks passed: production app build; 166 frontend suites, 869 tests and
+  one snapshot; 2,776 isolated backend tests with 165 skipped; all 20 release
+  browser checks; four new compiled-app journeys on UpSprint/Fulton Grace at
+  1280px and 390px. Browser journeys include actual Start, finish and record-Result
+  controls, matching selected Results, live refresh, unavailable-state recovery
+  and no horizontal overflow.
+- The first backend run hit a shared demo-fixture count mismatch. Isolated
+  checks and the complete second run passed without changing that fixture or
+  application behavior. Initial viewport checks caught and corrected mobile
+  spacing before the final build and passing browser run.
+- This is the explicitly approved exception to the earlier timer-first and
+  Results-only placement rules. The broader Today redesign stays held.
+- Details and limits: `docs/today-personal-progress.md`. Screenshots and logs:
+  `generated-artifacts/personal-progress/` and
+  `generated-artifacts/personal-progress-*.log`. Physical phones, mobile Safari
+  and live production sessions were not tested.

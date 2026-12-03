@@ -18,11 +18,12 @@ import useTodayProgress, { TODAY_PROGRESS_KEY, localDateLabel } from '../hooks/u
 import { AccountabilityHero, CoachNarrationSection, VisualizationsSection } from './dashboard/results/scoreboard';
 import { ResultsSummary } from '@/components/shared/Stage1Components';
 import { RefreshCw } from 'lucide-react';
+import PersonalProgress from '@/components/today/PersonalProgress';
 
 // `embedded`: one-screen Today shows this dashboard in place under the
 // Progress row. It then reads Today's numbers from the shared progress source
 // so the row, these cards and the coach note always agree.
-const DashboardPage = ({ isDarkMode, user, setActiveTab, embedded = false }) => {
+const LegacyDashboard = ({ isDarkMode, user, setActiveTab, embedded = false }) => {
   const { count: plannedSprints } = useDailySprintTarget();
   // ============================================
   // ALPHA MODE FEATURE FLAGS
@@ -554,4 +555,17 @@ const DashboardPage = ({ isDarkMode, user, setActiveTab, embedded = false }) => 
   );
 };
 
-export default DashboardPage;
+export default function DashboardPage(props) {
+  const [showMore, setShowMore] = useState(false);
+  const period = new URLSearchParams(window.location.search).get('results_period') === 'today' ? 'today' : 'week';
+  return (
+    <div className={props.embedded ? 'min-w-0' : 'member-page mx-auto w-full max-w-[640px] px-6 py-6 sm:px-8'}>
+      <h1 className="mb-3 text-xl font-semibold text-[var(--ink)]">Your Results</h1>
+      <PersonalProgress user={props.user} initialPeriod={period} details />
+      <details className="mt-6" onToggle={event => setShowMore(event.currentTarget.open)}>
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm text-[var(--ink-2)]">More insights and tools</summary>
+        {showMore && <LegacyDashboard {...props} embedded />}
+      </details>
+    </div>
+  );
+}

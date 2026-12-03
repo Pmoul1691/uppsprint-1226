@@ -5,6 +5,91 @@ const AUTH_TOKEN = "local-browser-fixture-token";
 
 for (const host of ["https://upsprint.io", "https://fultongrace.upsprint.io"]) {
   for (const width of [1280, 390]) {
+    test(`Personal progress matches Results: ${new URL(host).hostname} ${width}px`, async ({ page, baseURL }) => {
+      const errors = [];
+      page.on("pageerror", error => errors.push(error.message));
+      await page.setViewportSize({ width, height: 844 });
+      await page.route("**/*", async route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== host) return route.abort();
+        return route.fulfill({ response: await route.fetch({ url: baseURL + url.pathname + url.search }) });
+      });
+      await page.routeWebSocket("**/*", socket => socket.close());
+      await installLocalMemberFixture(page, { access: "trial", savedCommitments: [
+        { id: "first", title: "Call five buyers", completed: false },
+        { id: "second", title: "Prepare the CMA", completed: false },
+      ] });
+      if (host.includes("fultongrace")) await installLeaderRoutes(page, { org: FULTON_GRACE_ORG, role: "member", brand: FULTON_GRACE_ORG });
+      await page.route("**/api/me/features", route => fulfillJson(route, {
+        features: { one_screen_today: true, meet_room_layout: false, outreach_notes: false },
+      }));
+      let done = 3, unavailable = false;
+      await page.route("**/api/sprint-days/*/result", async route => {
+        if (route.request().method() === "POST") done += 1;
+        return route.fallback();
+      });
+      await page.route("**/api/stats/personal-results?*", route => {
+        if (unavailable) return fulfillJson(route, { detail: "Unavailable" }, 503);
+        const period = new URL(route.request().url()).searchParams.get("period");
+        return fulfillJson(route, { period, start_date: "2026-12-03", end_date: "2026-12-04",
+          timezone: "America/Chicago", sprints_completed: period === "today" ? 1 : done,
+          commitments_completed: period === "today" ? 2 : 4, focus_minutes: period === "today" ? 45 : 135,
+          weekly_goal: 5, daily: [], history: [] });
+      });
+      await page.goto(host + "/home");
+      const strip = page.getByTestId("personal-progress").first();
+      await expect(strip.getByTestId("personal-progress-sprints")).toHaveText("3");
+      await expect(strip.getByTestId("progress-period-week")).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByTestId("today-one-screen-controls")).toBeVisible();
+      const start = page.getByTestId("today-start-sprint");
+      await expect(start).toBeVisible();
+      await page.screenshot({ path: `../generated-artifacts/personal-progress/initial-${new URL(host).hostname}-${width}.png` });
+      const initialLayout = await page.evaluate(() => {
+        const summary = document.querySelector('[data-testid="personal-progress"]').getBoundingClientRect();
+        const action = document.querySelector('[data-testid="today-start-sprint"]')?.getBoundingClientRect();
+        const task = document.querySelector('[data-testid="today-working-on"]').getBoundingClientRect();
+        return { overflow: document.documentElement.scrollWidth > innerWidth,
+          summaryHeight: summary.height, actionBottom: action?.bottom, taskBottom: task.bottom, height: innerHeight };
+      });
+      expect(initialLayout.overflow).toBe(false);
+      expect(initialLayout.summaryHeight).toBeLessThan(180);
+      expect(initialLayout.actionBottom).toBeLessThanOrEqual(initialLayout.height);
+      expect(initialLayout.taskBottom).toBeLessThanOrEqual(initialLayout.height);
+      await strip.getByTestId("progress-period-today").click();
+      await expect(strip.getByTestId("personal-progress-sprints")).toHaveText("1");
+      await strip.getByTestId("personal-progress-results").click();
+      await expect(page.getByTestId("today-panel-progress")).toBeVisible();
+      const results = page.getByTestId("today-panel-progress");
+      await expect(results.getByTestId("personal-progress-sprints")).toHaveText("1");
+      await expect(results.getByTestId("progress-period-today")).toHaveAttribute("aria-pressed", "true");
+      await page.goto(host + "/home");
+      done = 4;
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent("ultradia-sprint-completed")));
+      await expect(page.getByTestId("personal-progress-sprints").first()).toHaveText("4");
+      await page.screenshot({ path: `../generated-artifacts/personal-progress/${new URL(host).hostname}-${width}.png` });
+      await page.getByTestId("today-whats-next").click();
+      await page.getByTestId("today-start-sprint").click();
+      await expect(page.getByTestId("today-timer-status")).toHaveText("Focusing");
+      await page.getByTestId("today-finish-sprint").click();
+      const closeSummary = page.getByRole("button", { name: "Close Sprint summary" });
+      if (await closeSummary.isVisible()) await closeSummary.click();
+      await expect(page.getByTestId("today-sprint-saved-done")).toBeVisible();
+      await page.getByTestId("today-sprint-saved-done").click();
+      await expect(page.getByTestId("personal-progress-sprints").first()).toHaveText("5");
+      await page.goto(host + "/home");
+      unavailable = true;
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent("ultradia-sprint-completed")));
+      await expect(page.getByTestId("personal-progress-error").first()).toBeVisible();
+      await expect(page.getByTestId("today-start-sprint").or(page.getByTestId("today-pause-resume")).first()).toBeEnabled();
+      await page.getByTestId("today-whats-next").click();
+      await expect(page.getByTestId("ultradian-dial-label")).toHaveText(/Call five buyers|Prepare the CMA/);
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+for (const host of ["https://upsprint.io", "https://fultongrace.upsprint.io"]) {
+  for (const width of [1280, 390]) {
     for (const meet of [false, true]) {
       for (const outreach of [false, true]) {
         test(`Work first: ${new URL(host).hostname} ${width}px room=${meet} outreach=${outreach}`, async ({ page, baseURL }) => {
@@ -55,7 +140,7 @@ for (const host of ["https://upsprint.io", "https://fultongrace.upsprint.io"]) {
               headerControls: [...document.querySelector('[data-testid="header"]').querySelectorAll(controls)].filter(visible)
                 .map(node => node.getAttribute("data-testid")),
               beforeWork: [...main.querySelectorAll(controls)].filter(visible)
-                .filter(node => !timer.contains(node) && !tasks.contains(node) && node.getBoundingClientRect().top < workBottom - 1)
+                .filter(node => !timer.contains(node) && !tasks.contains(node) && !node.closest('[data-testid="personal-progress"]') && node.getBoundingClientRect().top < workBottom - 1)
                 .map(node => node.getAttribute("data-testid") || node.textContent.slice(0, 60)),
               overflow: document.documentElement.scrollWidth > innerWidth,
               timerX: timer.getBoundingClientRect().x,
@@ -1983,6 +2068,13 @@ async function installLocalMemberFixture(
         sprints_done: sprintLogs.size, sprints_chosen: goal, commitments_done: done,
         commitments_total: localCommitments.length, circle_members_working_today: 0,
         score: sprintLogs.size ? Math.round(50 * (Math.min(sprintLogs.size / (goal || 1), 1) + done / (localCommitments.length || 1))) : null });
+    }
+    if (path === "/api/stats/personal-results") {
+      const period = new URL(request.url()).searchParams.get("period") || "week";
+      return fulfillJson(route, { period, start_date: localDay, end_date: localDay,
+        timezone: "America/Chicago", sprints_completed: sprintLogs.size,
+        commitments_completed: localCommitments.filter(c => c.completed).length,
+        focus_minutes: 0, weekly_goal: null, daily: [], history: [] });
     }
     if (path === "/api/commitments" && request.method() === "GET") {
       return fulfillJson(route, localCommitments);

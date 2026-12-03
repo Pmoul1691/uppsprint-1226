@@ -8,8 +8,9 @@ import TodaySprintSavedCard from './TodaySprintSavedCard';
 import { CircleAlert, Repeat2 } from 'lucide-react';
 import { useSiteBrand } from '@/context/SiteBrandContext';
 import { SPRINT_LENGTHS, readSprintLength, saveSprintLength, TODAY_LOAD_EVENT, takeTodayLoad } from '@/lib/featureFlags';
-import { DayStrip, InlineError, SprintGroup, Stage1Button, Stage1Input, StatusPill } from '@/components/shared/Stage1Components';
+import { DayStrip, InlineError, Stage1Button, Stage1Input, StatusPill } from '@/components/shared/Stage1Components';
 import OutreachToday from '@/components/outreach/OutreachToday';
+import PersonalProgress from '@/components/today/PersonalProgress';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL || '';
 const todayKey = () => {
@@ -500,8 +501,13 @@ export default function TodayWorkspace({
 
   return (
     <div className={`grid min-w-0 grid-cols-1 gap-5 ${oneScreen ? 'lg:grid-cols-[minmax(0,43fr)_minmax(0,57fr)] lg:items-start' : ''}`} data-testid="today-workspace">
+      <div className={oneScreen ? 'lg:col-span-2' : ''}>
+        <PersonalProgress user={user} onViewResults={(period) => {
+          window.dispatchEvent(new CustomEvent('upsprint-open-personal-results', { detail: { period } }));
+        }} />
+      </div>
       <aside className="min-w-0" aria-label="Sprint timer">
-        <section className={`min-w-0 rounded-2xl border border-[var(--border-light)] bg-[var(--surface)] p-5 sm:p-7 ${activeTask ? 'shadow-md' : ''}`} data-testid="today-timer-panel">
+        <section className={`min-w-0 rounded-2xl border border-[var(--border-light)] bg-[var(--surface)] p-4 sm:p-5 ${activeTask ? 'shadow-md' : ''}`} data-testid="today-timer-panel">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-secondary)]">Today</p>
@@ -512,14 +518,14 @@ export default function TodayWorkspace({
             <StatusPill tone={statusTone} data-testid="today-timer-status">{status}</StatusPill>
           </div>
 
-          <SprintGroup title={workDisplayTitle || 'Sprint'} now={Boolean(activeTask)} className="mt-5">
+          <div className="mt-2">
           <div className="flex items-center justify-center">
             <UltradianDial
               remaining={remaining}
               phase={isRecovery ? 'recovery' : 'execution'}
               executeMin={activeTask ? (selectedDuration || 75) : idleMinutes}
               recoverMin={selectedBreak || 15}
-              dialClassName="h-[280px] w-[280px] max-w-full"
+              dialClassName="h-[144px] w-[144px] max-w-full sm:h-[184px] sm:w-[184px]"
               label={(oneScreen || outreachCallBlockActive) && workDisplayTitle
                 ? (workDisplayTitle.length > 48 ? `${workDisplayTitle.slice(0, 47)}…` : workDisplayTitle)
                 : !activeTask ? 'Ready when you are' : isRecovery ? 'Recovery' : 'Focus'}
@@ -529,7 +535,7 @@ export default function TodayWorkspace({
               {...(workspaceColor ? { execColor: workspaceColor } : {})}
             />
           </div>
-          </SprintGroup>
+          </div>
 
           <div className="mt-5">
             <DayStrip count={planned} completed={completedSprints} active={activeTask ? currentOrdinal : 0} testIdPrefix="today-day-sprint" />
@@ -558,7 +564,7 @@ export default function TodayWorkspace({
             </div>
           ) : dailyFlowError && <InlineError className="mt-2" data-testid="daily-sprint-error">{dailyFlowError}</InlineError>}
 
-          <p aria-live="polite" aria-atomic="true" className="mt-4 min-h-6 text-base text-[var(--text-secondary)]" data-testid="today-working-on">
+          <p aria-live="polite" aria-atomic="true" className="mt-2 min-h-6 text-base text-[var(--text-secondary)]" data-testid="today-working-on">
             Working on: <span className="font-medium text-[var(--ink)]">{workDisplayTitle || 'Pick a Commitment, or just start'}</span>
           </p>
           {roomSelection?.enabled && roomSelection.metadataError && (
@@ -571,7 +577,7 @@ export default function TodayWorkspace({
           )}
 
           {oneScreen ? (
-            <div className="mt-5 space-y-3" data-testid="today-one-screen-controls">
+            <div className="mt-3 space-y-3" data-testid="today-one-screen-controls">
               {showSaved && (
                 <TodaySprintSavedCard
                   saved={savedSprint}

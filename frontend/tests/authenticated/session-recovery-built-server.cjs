@@ -2,7 +2,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
-const root = path.resolve("../generated-artifacts/fg-signin/build");
+const root = path.resolve(process.env.BUILT_APP_ROOT || "../generated-artifacts/fg-signin/build");
 const types = { ".js": "application/javascript", ".css": "text/css", ".html": "text/html",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
   ".woff": "font/woff", ".woff2": "font/woff2", ".json": "application/json" };

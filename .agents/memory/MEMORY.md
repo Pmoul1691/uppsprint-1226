@@ -116,7 +116,7 @@
 - [Coach tab + AI-call wrapper](coach-tab-ai-wrapper.md) — nav renames are label-only (keys frozen); Coach Ultradian name; db.coach_interactions; useAiCall/AiCallState shared reliability contract; plan cache must be user-scoped.
 - [Email room nudges + sprint ICS](email-room-nudges.md) — opt-in first-name-only consent; shared 1/day kind; prefs PUT now dotted $set (subdoc-replace wipe trap dead); SMS trigger must include freeform rooms.
 - [People (lite CRM)](people-lite-crm.md) — enable_people gate via /api/people/config (profile lacks the flag); core loop LIVE (commitment_contacts join, server-side completion auto-log, CSV import); static routes before /contacts/{id}.
-- [Results scoreboard consolidation](results-scoreboard-consolidation.md) — stats ONLY on Results (scope-labeled); Profile=identity-only; weekly coach narration cache; celebrations ride the post-persist sprint-completed event.
+- [Results scoreboard consolidation](results-scoreboard-consolidation.md) — Today may show the approved shared-source personal summary; Results keeps detail, Profile stays identity-only, celebrations follow persistence.
 - [Plan generation concurrency](plan-generation-concurrency.md) — publish immutable objective sets by token CAS; every Operating Plan edit advances its token; Calendar creates use deterministic IDs.
 - [Partner Experiences v1 boundary](partner-experiences-v1.md) — team-owned curated programs link to general app surfaces only; exact resource deep links await member-safe authorization.
 - [Partner organization access](partner-program-organizations.md) — isolated white-label workspaces and role codes; Sober Founders includes indefinite free Pro; preserve paid billing.

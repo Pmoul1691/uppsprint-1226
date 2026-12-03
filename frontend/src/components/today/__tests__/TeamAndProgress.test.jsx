@@ -3,6 +3,7 @@ import TeamToday, { pickLeadership } from '../TeamToday';
 import ProgressRow from '../ProgressRow';
 import { latestCheckIn, inAnyCircle } from '../CircleStrip';
 import DashboardPage from '../../DashboardPage';
+import PersonalProgress from '../PersonalProgress';
 import { progressSummary, localDateLabel } from '@/hooks/useTodayProgress';
 import { byTestId, mount, waitUntil } from '../testDom';
 
@@ -109,9 +110,14 @@ describe('Progress numbers share one source', () => {
     expect(localDateLabel('2026-11-28')).toBe('Saturday, Nov 28');
   });
 
-  test('ProgressRow and the embedded dashboard show the same numbers', async () => {
+  test('Today summary and personal Results show the same authoritative numbers', async () => {
     // The legacy sources disagree on purpose: the shared endpoint must win.
     mockAuthFetch.mockImplementation((path) => {
+      if (path.startsWith('/api/stats/personal-results')) return Promise.resolve({
+        sprints_completed: 5, commitments_completed: 7, focus_minutes: 150,
+        history: [], daily: [], period: 'week', start_date: '2026-11-23',
+        end_date: '2026-11-30', timezone: 'America/Chicago', weekly_goal: null,
+      });
       if (path === '/api/stats/today-progress') return Promise.resolve(progress);
       if (path === '/api/profile/me') return Promise.resolve({ current_streak: 0, total_sprints_completed: 9 });
       if (path.startsWith('/api/sprints/stats')) return Promise.resolve({ daily_breakdown: [{ sprints: 9, focusHours: 1, commitments: 11 }] });
@@ -120,17 +126,13 @@ describe('Progress numbers share one source', () => {
     });
     ({ unmount: cleanup } = await mount(withClient(
       <>
-        <ProgressRow expanded onToggle={() => {}} />
+        <PersonalProgress user={{ user_id: 'u1' }} />
         <DashboardPage user={{ user_id: 'u1' }} setActiveTab={() => {}} embedded />
       </>,
     )));
-    await waitUntil(() => expect(byTestId('today-progress-summary').textContent).toBe('2 Sprints today · 2h 30m focus · 4-day streak'));
-    await waitUntil(() => expect(byTestId('todays-progress-sprints').textContent).toBe('2'));
-    expect(byTestId('todays-progress-commitments').textContent).toBe('3');
-    expect(byTestId('todays-progress-streak').textContent).toContain('4');
-    expect(byTestId('hero').textContent).toBe('4|7|this week');
-    expect(byTestId('coach-scope').textContent).toBe('today');
-    expect(byTestId('progress-dashboard-embedded')).not.toBeNull();
+    await waitUntil(() => expect(document.querySelectorAll('[data-testid="personal-progress-sprints"]')).toHaveLength(2));
+    for (const node of document.querySelectorAll('[data-testid="personal-progress-sprints"]')) expect(node.textContent).toBe('5');
+    for (const node of document.querySelectorAll('[data-testid="personal-progress-commitments"]')) expect(node.textContent).toBe('7');
   });
 });
 

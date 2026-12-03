@@ -1,3 +1,4 @@
+jest.mock('@/components/today/PersonalProgress', () => () => <div data-testid="personal-progress">Your progress</div>);
 import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import TodayWorkspace, { parseRepeatSuffix } from './TodayWorkspace';
@@ -49,7 +50,7 @@ test('timer and Commitments stay first before all secondary content without losi
     expect(workspace.className).toContain('lg:grid-cols-[minmax(0,43fr)_minmax(0,57fr)]');
     expect(timer.contains(host.querySelector('[data-testid="test-progress-row"]'))).toBe(false);
     const secondary = host.querySelector('[data-testid="today-secondary-content"]');
-    expect(Array.from(workspace.children)).toEqual([timer.parentElement, list, secondary]);
+    expect(Array.from(workspace.children)).toEqual([host.querySelector('[data-testid="personal-progress"]').parentElement, timer.parentElement, list, secondary]);
     for (const id of ['test-progress-row', 'test-progress-panel', 'test-rooms-now', 'google-tasks-card']) {
       expect(secondary.contains(host.querySelector(`[data-testid="${id}"]`))).toBe(true);
     }

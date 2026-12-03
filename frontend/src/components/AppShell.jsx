@@ -2706,8 +2706,24 @@ function Dashboard({
   const timerFirstToday = ["Home", "Focus", "OneDay Community"].includes(activeTab);
   const onToday = oneScreenToday && timerFirstToday;
   const progressAllowed = canAccessAuthenticatedTab(user, "Dashboard");
+  useEffect(() => {
+    const open = (event) => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("results_period", event.detail?.period === "today" ? "today" : "week");
+      if (todayRouting.current.on) {
+        url.searchParams.set("panel", "progress");
+        url.searchParams.delete("sheet");
+        setActiveTabState("Focus");
+      } else {
+        setActiveTab("Dashboard");
+      }
+      navigate(`${url.pathname}${url.search}`, { state: { todayOverlay: true } });
+    };
+    window.addEventListener("upsprint-open-personal-results", open);
+    return () => window.removeEventListener("upsprint-open-personal-results", open);
+  }, [setActiveTab, navigate]);
   const todayPageProps = onToday ? {
-    progressRow: progressAllowed ? <ProgressRow expanded={todayOverlay.panel === "progress"} onToggle={() => todayOverlay.togglePanel("progress")} /> : null,
+    progressRow: null,
     progressPanel: progressAllowed && todayOverlay.panel === "progress" ? (
       <InPlacePanel id="progress" title="Progress" onClose={todayOverlay.closePanel}>
         <DashboardPage isDarkMode={isDarkMode} user={user} setActiveTab={setActiveTab} embedded />

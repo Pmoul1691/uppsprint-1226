@@ -1,11 +1,17 @@
 """Current-week execution metrics. No lifetime totals or circle-size proxies."""
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Query
 from db import db
 from routes.teams import _get_user
 
 router = APIRouter(prefix="/api/stats", tags=["execution"])
+
+
+@router.get("/personal-results")
+async def personal_results(request: Request, period: str = Query("week", pattern="^(today|week)$")):
+    from services.personal_results import personal_results_for
+    return await personal_results_for(db, await _get_user(request), period)
 
 
 def bounds(user, now=None):

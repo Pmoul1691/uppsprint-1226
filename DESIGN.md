@@ -87,8 +87,13 @@ Exception: the one-screen Today layout at viewport widths of 1024px and above us
 
 The top bar is 56px tall, logo left and avatar right. Show its bottom border only after scrolling. No permanent member sidebar. Leaders have a slim Today, Team, Results navigation only inside team views.
 
-On Today, the timer and Commitments are the first content on every host and at
-every width. Only the logo and account menu may remain above them. Keep the
+On Today, a compact private Your progress summary may appear above the timer
+and Commitments on every host. It defaults to This week, offers Today and
+View results, and must leave the current Commitment and primary Sprint action
+visible on initial load at typical mobile and desktop sizes. It contains only
+three metrics and at most one explicit weekly goal line. All other content
+still follows the timer-first rule. Only the logo and account menu may remain
+above the summary. Keep the
 timer's own controls and Commitment entry/list controls with their sections.
 Put all other controls, prompts, notices, Progress, Circle/Your people,
 invitations, outreach/Notes and the docked Room below both sections, or in the

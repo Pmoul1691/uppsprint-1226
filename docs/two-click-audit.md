@@ -36,6 +36,23 @@ Exempt: account deletion, cancelling billing and anything involving money.
 
 ## Today: timer and Commitments first
 
+### Approved personal progress exception, December 3, 2026
+
+The owner requested a compact private progress summary above the current
+Commitment and primary action. This is the only new exception to the placement
+rule below. No outreach, Room, people, notice or header controls moved upward.
+
+| Action | Clicks from Today | Still over 2? |
+|---|---|---|
+| Switch personal progress between This week and Today | 1 | |
+| Open personal Results for the selected period | 1 | |
+| Retry unavailable personal progress | 1 | |
+
+Results keeps the same period and counting source. The compact Today dial and
+spacing keep the current Commitment and primary Sprint action in the initial
+1280px and 390px browser viewports. Running Room dials and timer behavior are
+unchanged. Existing deeper Results tools remain under More insights and tools.
+
 The same arrangement applies to every host, on desktop and phone, regardless
 of the Room and Outreach preview flags. Scrolling does not add a click. Only the
 logo and account menu stay in the top bar; no new page, tab or menu level was added.
