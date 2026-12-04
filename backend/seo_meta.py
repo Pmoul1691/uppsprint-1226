@@ -310,7 +310,7 @@ NOINDEX_PREFIXES = (
 
 # Per-route og:image overrides. Routes not listed use the default og-image.png.
 _PAGE_OG_IMAGES: dict = {
-    "/": "og-home.png?v=2026-08-31",
+    "/": "og-home.png?v=2026-12-04",
     "/pricing": "og-pricing.png",
     "/method": "og-explainer.png",
     "/science": "og-science.png",
@@ -800,6 +800,10 @@ def render_index_html(raw_html: str, path: str) -> str:
     desc = page["description"]
     url = _canonical(path)
     image = f"{SITE_URL}/{_PAGE_OG_IMAGES.get(path, 'og-image.png')}"
+    image_alt = (
+        "UpSprint.io homepage showing the focused work headline and shared Sprint Room preview."
+        if path == "/" else title
+    )
 
     html = re.sub(r"<title>.*?</title>", f"<title>{_esc(title)}</title>", raw_html, count=1, flags=re.DOTALL)
     html = _swap_meta(html, "name", "description", desc)
@@ -807,12 +811,12 @@ def render_index_html(raw_html: str, path: str) -> str:
     html = _swap_meta(html, "property", "og:description", desc)
     html = _swap_meta(html, "property", "og:url", url)
     html = _swap_meta(html, "property", "og:image", image)
-    html = _swap_meta(html, "property", "og:image:alt", title)
+    html = _swap_meta(html, "property", "og:image:alt", image_alt)
     html = _swap_meta(html, "name", "twitter:title", title)
     html = _swap_meta(html, "name", "twitter:description", desc)
     html = _swap_meta(html, "name", "twitter:url", url)
     html = _swap_meta(html, "name", "twitter:image", image)
-    html = _swap_meta(html, "name", "twitter:image:alt", title)
+    html = _swap_meta(html, "name", "twitter:image:alt", image_alt)
     html = re.sub(
         r'<link\b[^>]*\brel=["\']?canonical["\']?[^>]*>',
         f'<link rel="canonical" href="{url}">',

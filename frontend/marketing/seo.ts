@@ -295,7 +295,7 @@ export function canonical(path: string): string {
 // so each page carries exactly one social image tag set.
 const DEFAULT_OG_IMAGE = "og-image.png?v=2026-06-21";
 const PAGE_OG_IMAGES: Record<string, string> = {
-  "/": "og-home.png?v=2026-08-31",
+  "/": "og-home.png?v=2026-12-04",
   "/science": "og-science.png",
   "/how-it-works": "og-how-it-works.png",
 };
@@ -324,7 +324,9 @@ export function pageMeta(path: string) {
   ];
   const ogImage = PAGE_OG_IMAGES[path];
   const imageUrl = `${SITE_URL}/${ogImage ?? DEFAULT_OG_IMAGE}`;
-  const imageAlt = ogImage ? title : "UpSprint.io: live coworking on 90-minute cycles";
+  const imageAlt = path === "/"
+    ? "UpSprint.io homepage showing the focused work headline and shared Sprint Room preview."
+    : ogImage ? title : "UpSprint.io: live coworking on 90-minute cycles";
   descriptors.push(
     { property: "og:image", content: imageUrl },
     { property: "og:image:width", content: "1408" },

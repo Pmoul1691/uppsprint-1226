@@ -448,3 +448,18 @@ In production the React build is served by FastAPI itself (single port). `backen
   not certification of physical phones, real devices or the hosted network.
 - Normal GitHub delivery continues on `feature/today-personal-progress` in
   `Pmoul1691/uppsprint-1226`. Main and the published app remain unchanged.
+
+### Homepage link-preview snapshot, December 4, 2026
+
+- Replaced only `og-home.png` with the running signed-out homepage hero at
+  1408 × 768, device scale 1, after fonts and visible images loaded. No dialogs
+  were present. PNG size: 138,549 bytes.
+- Updated homepage Open Graph/Twitter image versions to `v=2026-12-04` and
+  accurate image alt text in the backend, marketing metadata and app shell.
+  Homepage copy and other pages' images remain unchanged.
+- Marketing production build passed; all 28 SEO metadata/lockstep tests passed.
+  A Slackbot-user-agent fetch against the local backend returned exactly one
+  `og:image` and one `twitter:image`, both using the new canonical image URL.
+  The local image returned 200 with `image/png`; dimensions remain 1408 × 768.
+- Nothing published. The public URL will serve the new snapshot only after
+  the owner publishes. Slack may retain previews for previously shared links.

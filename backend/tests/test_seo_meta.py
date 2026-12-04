@@ -317,7 +317,7 @@ def test_route_specific_og_images():
     # New marketing pages must ship their bespoke share cards, never the
     # generic site-wide og-image.png (task: social previews per route).
     for path, img in (
-        ("/", "og-home.png?v=2026-08-31"),
+        ("/", "og-home.png?v=2026-12-04"),
         ("/science", "og-science.png"),
         ("/how-it-works", "og-how-it-works.png"),
     ):
@@ -332,3 +332,12 @@ def test_route_specific_og_images():
 def test_default_og_image_for_unlisted_route():
     head = s.render_index_html(OG_SHELL, "/about").split("</head>")[0]
     assert 'property="og:image" content="https://upsprint.io/og-image.png"' in head
+
+
+def test_home_snapshot_alt_and_single_image_tags():
+    head = s.render_index_html(OG_SHELL, "/").split("</head>")[0]
+    assert head.count('property="og:image"') == 1
+    assert head.count('name="twitter:image"') == 1
+    alt = "UpSprint.io homepage showing the focused work headline and shared Sprint Room preview."
+    assert f'property="og:image:alt" content="{alt}"' in head
+    assert f'name="twitter:image:alt" content="{alt}"' in head
