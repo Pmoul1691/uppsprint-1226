@@ -92,13 +92,16 @@ and Commitments on every host. It defaults to This week, offers Today and
 View results, and must leave the current Commitment and primary Sprint action
 visible on initial load at typical mobile and desktop sizes. It contains only
 three metrics and at most one explicit weekly goal line. All other content
-still follows the timer-first rule. Only the logo and account menu may remain
+still follows the timer-first rule, except that a joined Room dock appears above
+the progress summary and timer so participants and controls are immediately reachable.
+This dock stays in normal page flow on desktop and phone, not as a fixed overlay.
+Only the logo and account menu may remain
 above the summary. Keep the
 timer's own controls and Commitment entry/list controls with their sections.
 Put all other controls, prompts, notices, Progress, Circle/Your people,
-invitations, outreach/Notes and the docked Room below both sections, or in the
-existing account menu. The phone Room dock stays in normal flow, not over the
-timer. Preserve direct one- or two-click paths; do not add a menu level, screen
+invitations and outreach/Notes below both sections, or in the
+existing account menu. The timer's "Join/ Start a room" button uses the existing
+Room join/create flow independently of starting a Sprint. Preserve direct one- or two-click paths; do not add a menu level, screen
 or tab to move an action. User-opened sheets and the expanded Room remain overlays.
 
 Touch targets are at least 44px in each interactive dimension. No horizontal viewport overflow at 390px.

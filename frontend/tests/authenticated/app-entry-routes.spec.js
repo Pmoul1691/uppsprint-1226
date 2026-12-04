@@ -276,12 +276,12 @@ for (const host of ["https://upsprint.io", "https://fultongrace.upsprint.io"]) {
         expect(box.height, id).toBeGreaterThanOrEqual(43.9);
         expect(box.width, id).toBeGreaterThanOrEqual(43.9);
       }
-      const checkboxTarget = await page.getByTestId("today-with-others-toggle").evaluate(el => {
-        const box = (el.closest("label") || el).getBoundingClientRect();
+      const roomTarget = await page.getByTestId("today-join-room").evaluate(el => {
+        const box = el.getBoundingClientRect();
         return { width: box.width, height: box.height };
       });
-      expect(checkboxTarget.height).toBeGreaterThanOrEqual(43.9);
-      expect(checkboxTarget.width).toBeGreaterThanOrEqual(43.9);
+      expect(roomTarget.height).toBeGreaterThanOrEqual(43.9);
+      expect(roomTarget.width).toBeGreaterThanOrEqual(43.9);
       const details = page.getByTestId("today-detailed-add");
       await details.click();
       const modal = page.getByRole("dialog").filter({ has: page.getByTestId("commitment-title-input") });

@@ -369,7 +369,7 @@ describe('one-screen Today (flag on)', () => {
     const onStartSprint = jest.fn();
     const { host, restore } = await renderWorkspace({ oneScreen: true, commitments: list, onStartSprint, roomsNow: <div data-testid="rooms-now-stub" /> });
     try {
-      expect(host.querySelector('[data-testid="today-join-room"]')).toBeNull();
+      expect(host.querySelector('[data-testid="today-join-room"]').textContent).toBe('Join/ Start a room');
       expect(host.querySelector('[data-testid="rooms-now-stub"]')).not.toBeNull();
       expect(host.querySelector('[data-testid="today-length-75"]').getAttribute('aria-pressed')).toBe('true');
       await act(async () => host.querySelector('[data-testid="today-length-45"]').click());
@@ -505,13 +505,33 @@ describe('one-screen Today (flag on)', () => {
     } finally { restore(); }
   });
 
-  test('With others is passed to Start when a room is available', async () => {
+  test('Join/ Start a room opens the Room independently without starting a Sprint', async () => {
     const onStartSprint = jest.fn();
-    const { host, restore } = await renderWorkspace({ oneScreen: true, withOthersAvailable: true, onStartSprint });
+    const onJoinRoom = jest.fn();
+    const { host, restore } = await renderWorkspace({ oneScreen: true, onJoinRoom, onStartSprint });
     try {
-      await act(async () => host.querySelector('[data-testid="today-with-others-toggle"]').click());
+      const button = host.querySelector('[data-testid="today-join-room"]');
+      expect(button.tagName).toBe('BUTTON');
+      expect(button.textContent).toBe('Join/ Start a room');
+      expect(button.className).toContain('min-h-12');
+      expect(host.querySelector('[data-testid="today-with-others-toggle"]')).toBeNull();
+      await act(async () => button.click());
+      expect(onJoinRoom).toHaveBeenCalledTimes(1);
+      expect(onStartSprint).not.toHaveBeenCalled();
       await act(async () => { host.querySelector('[data-testid="today-start-sprint"]').click(); await settle(); });
-      expect(onStartSprint).toHaveBeenCalledWith(null, { focusMinutes: 75, withOthers: true });
+      expect(onStartSprint).toHaveBeenCalledWith(null, { focusMinutes: 75, withOthers: false });
+    } finally { restore(); }
+  });
+
+  test('Room button remains available during a Sprint and falls back to the Rooms list', async () => {
+    const onOpenRooms = jest.fn();
+    const { host, restore } = await renderWorkspace({
+      oneScreen: true, onOpenRooms, activeTask: { id: 'active', title: 'Call a client' },
+      timerPhase: 'execution', isTimerRunning: true,
+    });
+    try {
+      await act(async () => host.querySelector('[data-testid="today-join-room"]').click());
+      expect(onOpenRooms).toHaveBeenCalledTimes(1);
     } finally { restore(); }
   });
 

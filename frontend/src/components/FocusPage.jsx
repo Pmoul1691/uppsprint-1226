@@ -429,6 +429,7 @@ const FocusPage = ({ commitments, setCommitments, isDarkMode, user, setActiveTab
   return (
     <div className={`member-page min-h-screen bg-[var(--canvas)] px-6 sm:px-8 ${todayDock ? "pb-28 lg:pb-12" : "pb-12"} ${embedded ? "pt-28" : "pt-6"}`} style={embedded ? { paddingBottom: 'var(--upsprint-room-toolbar-clearance, 16rem)' } : undefined} data-testid="focus-page">
       <div className={`mx-auto w-full max-w-[640px] ${oneScreen && !embedded ? 'lg:max-w-none' : ''}`}>
+        {oneScreen && <div ref={setDockSlot} className="mb-5 empty:hidden" data-testid="today-room-dock-slot" />}
         <TodayWorkspace
           user={user}
           workspaceColor={workspaceColor}
@@ -491,7 +492,11 @@ const FocusPage = ({ commitments, setCommitments, isDarkMode, user, setActiveTab
           onOpenProfile={() => setActiveTab?.('Profile')}
           isDarkMode={isDarkMode}
           oneScreen={oneScreen}
-          withOthersAvailable={oneScreen && Boolean(primaryRoom) && roomStep !== 'live'}
+          onJoinRoom={() => {
+            if (activeRoom) returnToRoom();
+            else if (primaryRoom) openLiveRoom(primaryRoom, { enterNow: true, dock: 'today' });
+            else setActiveTab?.('Sprint Rooms');
+          }}
           roomsNow={oneScreen ? <TodayRoomsNow onPrimaryRoom={setPrimaryRoom} expanded={roomsExpanded} onToggleExpanded={onToggleRooms} dockRoomKey={dockRoomKey} onDockRoomChange={onDockRoomChange} /> : null}
           progressRow={oneScreen ? progressRow : null}
           progressPanel={oneScreen ? progressPanel : null}
@@ -503,7 +508,6 @@ const FocusPage = ({ commitments, setCommitments, isDarkMode, user, setActiveTab
           onCloseOutreachNotes={onCloseOutreachNotes}
           onOpenOutreachNotes={onOpenOutreachNotes}
         />
-        {oneScreen && <div ref={setDockSlot} className="mt-5 empty:hidden" data-testid="today-room-dock-slot" />}
         {activeRoom && !(oneScreen && todayDock) && <section className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-light)] bg-[var(--surface)] px-4 py-3" data-testid="active-sprint-room-actions">
           <p className="text-sm text-[var(--text-secondary)]">You’re already in a Room. Keep this Sprint together.</p>
           <button type="button" onClick={returnToRoom} data-testid="active-return-to-room" className="min-h-11 rounded-full border border-[var(--border-light)] px-4 py-2 text-sm font-semibold text-[var(--ink)]">Return to your Room</button>

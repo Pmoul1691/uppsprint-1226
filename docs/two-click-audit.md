@@ -40,7 +40,8 @@ Exempt: account deletion, cancelling billing and anything involving money.
 
 The owner requested a compact private progress summary above the current
 Commitment and primary action. This is the only new exception to the placement
-rule below. No outreach, Room, people, notice or header controls moved upward.
+rule below, together with the later approved active Room exception. No outreach,
+people, notice or header controls moved upward.
 
 | Action | Clicks from Today | Still over 2? |
 |---|---|---|
@@ -66,7 +67,8 @@ logo and account menu stay in the top bar; no new page, tab or menu level was ad
 | Read Progress or Team today | 1 | Existing controls below both primary sections |
 | Join / invite / view Your people | Same 1–2 | Circle strip below both primary sections |
 | Sync or reconnect Google Tasks | 1 plus Google | Existing direct control below the task list |
-| Expand a docked Room / toggle its mic or camera | 1 | Room dock below work, including phone |
+| Join/ Start a room | 1 to join the available Room; up to 2 through the existing Rooms chooser | Direct timer-card button; no checkbox or Sprint start required |
+| Expand a docked Room / toggle its mic or camera | 1 | Joined Room dock above the timer, including phone; normal page flow |
 | Open Outreach / start a call block | Same 1–2 | Existing outreach card below the task list |
 | Open Notes / open a note source | 1 / 2 | Notes link below work, source in place |
 | Open Notes through account menu | 2 | Account menu, Private notes |

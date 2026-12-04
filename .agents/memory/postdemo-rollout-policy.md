@@ -11,12 +11,15 @@ The demo hold is lifted specifically for the Meet-style room, shared room contro
 
 The later owner request approves a layout-only Today exception to the redesign
 hold: put the timer and Commitments first on all hosts and widths, irrespective
-of preview flags. The rest of the separate Today redesign remains held.
+of preview flags. The owner subsequently approved a compact personal progress
+summary above them and an active joined Room dock above the timer. Replace the
+"With others" checkbox with "Join/ Start a room", independent of Sprint start.
+The rest of the separate Today redesign remains held.
 
-**Why:** The owner explicitly asked for no functionality above the timer and tasks,
-not a broader redesign or changes to behavior.
+**Why:** The owner first requested timer-first placement, then explicitly asked
+to see progress and the joined Room at the top and to join via a button.
 
-**How to apply:** Follow DESIGN.md and the two-click audit for placement; do not
+**How to apply:** Follow the approved exceptions in DESIGN.md and the two-click audit for placement; do not
 treat this narrow approval as permission to complete unrelated held Today work.
 
 Apply approved production Room enrollment only after Outreach and Notes is

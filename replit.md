@@ -418,3 +418,33 @@ In production the React build is served by FastAPI itself (single port). `backen
   Nothing published; no production data, settings or secrets changed.
 - Evidence and scope: `docs/combined-progress-mentor-verification.md` and
   `generated-artifacts/combined-review-*.log`.
+
+### Today: direct Room button and top Room dock, December 4, 2026
+
+- Saved `today-room-top-before-20261204`. Nothing published and no production
+  data, secrets or preview enrollment changed.
+- Replaced the one-screen Today "With others" checkbox with the secondary
+  "Join/ Start a room" button. It joins the existing available Room directly,
+  uses the existing Rooms chooser when no Room is available, and returns to an
+  already joined Room. Joining no longer requires pressing Start Sprint.
+- Moved the existing active Room dock above the progress summary and timer on
+  desktop and phone. This is an owner-approved exception to timer-first
+  placement, shared by every host. Kept the media owner, Room controls, timer
+  logic, privacy and access checks unchanged.
+- Updated DESIGN.md and the two-click audit. No new screen, tab or menu level.
+- Passed: app production build; 167 frontend suites, 874 tests and one snapshot;
+  full isolated backend suite, 2,785 passed and 165 skipped; 20 release checks,
+  four progress/Results journeys, eight accessibility cases, and 16 existing
+  layout cases on UpSprint/Fulton Grace at 1280px/390px.
+- A new opt-in browser test passed all eight real-data Room journeys: both
+  hosts, both widths, Room preview ON/OFF. It checks the direct button, a
+  connected local media transport, dock above timer, no overflow, expand,
+  return and Leave with Sprint start still available.
+- The first frontend run caught an old test expecting no Room button. Updated
+  that expectation; the complete rerun passed. New browser-harness retries fixed
+  synthetic camera setup and in-flight request cleanup, not application code.
+- Screenshots: `generated-artifacts/today-room-top/screenshots/`. Logs:
+  `generated-artifacts/today-room-top-*.log`. These are isolated local checks,
+  not certification of physical phones, real devices or the hosted network.
+- Normal GitHub delivery continues on `feature/today-personal-progress` in
+  `Pmoul1691/uppsprint-1226`. Main and the published app remain unchanged.

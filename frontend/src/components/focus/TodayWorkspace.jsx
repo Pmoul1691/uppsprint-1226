@@ -98,7 +98,7 @@ export default function TodayWorkspace({
   // One-screen Today (feature flag one_screen_today). Off keeps today's card.
   oneScreen = false,
   roomsNow = null,
-  withOthersAvailable = false,
+  onJoinRoom,
   // One-screen Today Phase 2: inline "Sprint saved" card.
   savedSprint = null,
   onCloseSavedSprint,
@@ -163,7 +163,6 @@ export default function TodayWorkspace({
   const [nextInputOpen, setNextInputOpen] = useState(false);
   const [nextValue, setNextValue] = useState('');
   const [nextError, setNextError] = useState('');
-  const [withOthers, setWithOthers] = useState(false);
   const [outreachCommitmentNoteCounts, setOutreachCommitmentNoteCounts] = useState({});
   const [outreachEnabled, setOutreachEnabled] = useState(false);
   const [outreachCallContact, setOutreachCallContact] = useState(null);
@@ -440,7 +439,7 @@ export default function TodayWorkspace({
     if (activeTask || dailyFlowLoading) return;
     setStartOffline(false);
     try {
-      if (oneScreen) await onStartSprint?.(selectedCommitment || null, { focusMinutes: sprintLength, withOthers: withOthersAvailable && withOthers });
+      if (oneScreen) await onStartSprint?.(selectedCommitment || null, { focusMinutes: sprintLength, withOthers: false });
       else await onStartSprint?.(selectedCommitment || null);
     } catch (startError) {
       // The parent keeps the daily-session error visible on Today. One-screen
@@ -621,12 +620,6 @@ export default function TodayWorkspace({
                   <Stage1Button type="button" variant={nextIsPrimary ? 'secondary' : 'primary'} onClick={beginSprint} disabled={dailyFlowLoading} className="min-h-12 w-full px-5 py-3" data-testid="today-start-sprint">
                     {dailyFlowLoading ? 'Loading Today…' : `Start ${sprintLength}-minute Sprint`}
                   </Stage1Button>
-                  {withOthersAvailable && (
-                    <label className="flex min-h-11 items-center justify-center gap-2 text-sm text-[var(--text-secondary)]" data-testid="today-with-others">
-                      <input type="checkbox" checked={withOthers} onChange={(event) => setWithOthers(event.target.checked)} className="h-4 w-4 accent-[var(--app-action)]" data-testid="today-with-others-toggle" />
-                      With others
-                    </label>
-                  )}
                 </>
               ) : (
                 <div className="flex flex-wrap gap-2">
@@ -641,6 +634,9 @@ export default function TodayWorkspace({
                 </div>
               )}
               {activeTask && !isRecovery && <p id="today-finish-description" className="text-sm text-[var(--ink-3)]">{sprintSaveConfirmed ? 'Your focused time is saved. Retry marking this Commitment complete.' : 'Save your focused time without changing your Commitments.'}</p>}
+              <Stage1Button type="button" variant="secondary" onClick={onJoinRoom || onOpenRooms} className="min-h-12 w-full px-5 py-3" data-testid="today-join-room">
+                Join/ Start a room
+              </Stage1Button>
               {!showSaved && (!activeTask || isRecovery || outreachCallBlockActive) && whatsNextControl}
             </div>
           ) : (

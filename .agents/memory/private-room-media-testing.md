@@ -38,6 +38,16 @@ end capture before the remote browser receives frames.
 then require increasing remote decode counters. Do not change product media
 behavior merely to make a screenshot test pass.
 
+An empty, camera-off Room may establish signaling without creating a connected
+native peer transport until a track is published.
+
+**Why:** A join-only browser check waited for an RTC connection that the idle
+Room did not yet need. Publishing a synthetic camera exercised the transport.
+
+**How to apply:** Separate signaling-only join checks from media checks. When
+asserting native peer readiness, supply synthetic-device permissions and publish
+a track through the real controls rather than changing product join defaults.
+
 ## Contrast samples and notification animation
 
 Room contrast audits measure settled, painted UI, not hidden notification-stack
