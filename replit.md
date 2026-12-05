@@ -463,3 +463,11 @@ In production the React build is served by FastAPI itself (single port). `backen
   The local image returned 200 with `image/png`; dimensions remain 1408 × 768.
 - Nothing published. The public URL will serve the new snapshot only after
   the owner publishes. Slack may retain previews for previously shared links.
+- Follow-up publish-readiness checks passed: all 96 marketing browser checks,
+  a fresh app production build, and all 20 release browser checks against that
+  built app. The release script also passed all 20 checks against the running
+  development app. Its earlier ESLint-plugin startup failure did not recur when
+  reusing a ready server; no application or dependency fix was needed.
+  Logs: `generated-artifacts/og-preview-app-build.log`,
+  `generated-artifacts/og-preview-release-checks.log` and
+  `generated-artifacts/og-preview-built-release.log`. Nothing published.
